@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost &amp; Found &bull; Interactive UI Preview</title>
+    <!-- Bootstrap 5 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f4f6f9;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            flex: 1 0 auto;
+        }
+        .preview-banner {
+            background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+            color: #f8fafc;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .card {
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 0.75rem;
+        }
+        .table th {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        .badge-soft-claimed {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .badge-soft-open {
+            background-color: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fef08a;
+        }
+        .action-btns {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Live UI Preview Notice Bar -->
+    <div class="preview-banner py-2">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 small">
+                <span class="badge bg-warning text-dark fw-semibold">
+                    <i class="bi bi-eye-fill me-1"></i>Frontend UI Preview Only
+                </span>
+                <span>
+                    Standalone browser preview &bull; Sample data lang ito at hindi nakakonekta sa PHP o MySQL.
+                </span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="resetSampleData()" title="Ibalik sa unang sample records">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Sample Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Campus Lost & Found Navbar (Matches PHP View Layout) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" onclick="resetFilters(event)">
+                <i class="bi bi-search-heart text-info"></i>
+                <span>Campus Lost &amp; Found</span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <a class="btn btn-outline-light btn-sm" href="#" onclick="resetFilters(event)">
+                    <i class="bi bi-list-ul me-1"></i>Items List
+                </a>
+                <button type="button" class="btn btn-primary btn-sm fw-medium" onclick="openCreateModal()">
+                    <i class="bi bi-plus-lg me-1"></i>+ Post Item
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mb-5">
+        <!-- Flash / Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Page Heading & Action Button -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h1 class="h4 fw-bold mb-0">Lost &amp; Found Items</h1>
+                    <span class="badge rounded-pill text-bg-secondary" id="totalCountBadge">4 Items</span>
+                </div>
+                <small class="text-muted">Pamamahala ng mga nawawala, napulot, at na-claim na gamit sa campus</small>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="openCreateModal()">
+                <i class="bi bi-plus-circle me-1"></i>+ Mag-post ng Item
+            </button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <form id="filterForm" class="card card-body mb-4 shadow-sm" onsubmit="handleFilterSubmit(event)">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white text-muted">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            class="form-control"
+                            placeholder="Search item, kategorya, o lokasyon..."
+                        >
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select id="typeFilter" class="form-select" aria-label="Report Type Filter">
+                        <option value="">All Types (Lost/Found)</option>
+                        <option value="Lost">Lost</option>
+                        <option value="Found">Found</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select id="statusFilter" class="form-select" aria-label="Status Filter">
+                        <option value="">All Status</option>
+                        <option value="Open">Open</option>
+                        <option value="Claimed">Claimed</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-dark">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Items Responsive Table Card -->
+        <div class="card shadow-sm overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Item</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsTableBody">
+                        <!-- Rendered dynamically via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Helpful Info Card for Student Group -->
+        <div class="card mt-4 bg-white shadow-sm">
+            <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div class="small text-muted">
+                    <strong class="text-dark"><i class="bi bi-info-circle me-1 text-primary"></i>Paalala para sa Group Demo:</strong>
+                    Subukan i-click ang <strong>+ Mag-post ng Item</strong>, <strong>Claim</strong>, <strong>Edit</strong>, o <strong>Delete</strong> para makita ang daloy ng UI. Nasa memory lang ng browser ang mga pagbabago at mabubura kapag ni-refresh ang page. Para sa PHP + MySQL app, gamitin ang <code>index.php</code> at patakbuhin ito sa PHP server.
+                </div>
+                <span class="badge text-bg-light border text-secondary align-self-start align-self-md-center">
+                    Bootstrap 5 &bull; MVC UI Mockup
+                </span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-top py-3 text-center text-muted small bg-white">
+        <div class="container">
+            Campus Lost &amp; Found &amp; Item Claim System &bull; Bootstrap Browser Preview (hindi konektado sa PHP/MySQL)
+        </div>
+    </footer>
+
+    <!-- 1. CREATE / POST ITEM MODAL (+ Mag-post ng Item) -->
+    <div class="modal fade" id="createItemModal" tabindex="-1" aria-labelledby="createItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form id="createItemForm" onsubmit="handleCreateSubmit(event)" novalidate>
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="createItemModalLabel">
+                            <i class="bi bi-plus-circle text-primary me-1"></i>+ Mag-post ng Item (Lost / Found)
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="createErrors" class="alert alert-danger d-none"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="createItemName" class="form-label">Item Name <span class="text-danger">*</span></label>
+                                <input type="text" id="createItemName" class="form-control" placeholder="hal. Black Umbrella, Student ID" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="createReportType" class="form-label">Report Type <span class="text-danger">*</span></label>
+                                <select id="createReportType" class="form-select">
+                                    <option value="Found">Found</option>
+                                    <option value="Lost">Lost</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="createDateReported" class="form-label">Date Reported <span class="text-danger">*</span></label>
+                                <input type="date" id="createDateReported" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="createCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                                <input type="text" id="createCategory" class="form-control" placeholder="ID, Gadget, Personal Item, Wallet, Bag" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="createLocation" class="form-label">Location in Campus <span class="text-danger">*</span></label>
+                                <input type="text" id="createLocation" class="form-control" placeholder="Main Library, Room 302, Canteen Area" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="createDescription" class="form-label">Description</label>
+                                <textarea id="createDescription" rows="3" class="form-control" placeholder="Kulay, marka, o palatandaan ng item..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2 me-1"></i>I-save ang Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. EDIT ITEM MODAL (Update) -->
+    <div class="modal fade" id="editItemModal" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form id="editItemForm" onsubmit="handleEditSubmit(event)" novalidate>
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="editItemModalLabel">
+                            <i class="bi bi-pencil-square text-primary me-1"></i>I-edit ang Item <span id="editItemIdBadge" class="text-muted"></span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="editErrors" class="alert alert-danger d-none"></div>
+                        <input type="hidden" id="editItemId">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="editItemName" class="form-label">Item Name <span class="text-danger">*</span></label>
+                                <input type="text" id="editItemName" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="editReportType" class="form-label">Report Type <span class="text-danger">*</span></label>
+                                <select id="editReportType" class="form-select">
+                                    <option value="Found">Found</option>
+                                    <option value="Lost">Lost</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="editStatus" class="form-label">Status <span class="text-danger">*</span></label>
+                                <select id="editStatus" class="form-select">
+                                    <option value="Open">Open</option>
+                                    <option value="Claimed">Claimed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                                <input type="text" id="editCategory" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editLocation" class="form-label">Location in Campus <span class="text-danger">*</span></label>
+                                <input type="text" id="editLocation" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="editDateReported" class="form-label">Date Reported <span class="text-danger">*</span></label>
+                                <input type="date" id="editDateReported" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="editDescription" class="form-label">Description</label>
+                                <textarea id="editDescription" rows="3" class="form-control"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>I-update ang Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. CLAIM ITEM MODAL (Record Claim & Mark Claimed) -->
+    <div class="modal fade" id="claimItemModal" tabindex="-1" aria-labelledby="claimItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form id="claimItemForm" onsubmit="handleClaimSubmit(event)" novalidate>
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="claimItemModalLabel">
+                            <i class="bi bi-check2-circle text-success me-1"></i>I-record ang Item Claim
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="card bg-light border-0 mb-3">
+                            <div class="card-body py-2 px-3">
+                                <div class="fw-semibold" id="claimSummaryTitle">Item Name</div>
+                                <div class="small text-muted" id="claimSummaryMeta">Type &bull; Category &bull; Location</div>
+                            </div>
+                        </div>
+
+                        <div id="claimErrors" class="alert alert-danger d-none"></div>
+                        <input type="hidden" id="claimItemId">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="claimantName" class="form-label">Claimant Full Name <span class="text-danger">*</span></label>
+                                <input type="text" id="claimantName" class="form-control" placeholder="Buong pangalan ng magke-claim" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="claimContactInfo" class="form-label">Contact Info / Student ID <span class="text-danger">*</span></label>
+                                <input type="text" id="claimContactInfo" class="form-control" placeholder="09XX-XXX-XXXX o ID No." required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="dateClaimed" class="form-label">Date Claimed <span class="text-danger">*</span></label>
+                                <input type="date" id="dateClaimed" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="verificationNotes" class="form-label">Verification Notes</label>
+                                <textarea id="verificationNotes" rows="3" class="form-control" placeholder="ID presented, description match, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg me-1"></i>Kumpirmahin ang Claim
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. DELETE CONFIRMATION MODAL -->
+    <div class="modal fade" id="deleteItemModal" tabindex="-1" aria-labelledby="deleteItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-danger" id="deleteItemModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Kumpirmasyon sa Pagbura
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">Sigurado ka bang buburahin ang item record na ito?</p>
+                    <div class="p-3 bg-light rounded border">
+                        <div class="fw-semibold" id="deleteItemName">Item Name</div>
+                        <div class="small text-muted" id="deleteItemDetails">Details</div>
+                    </div>
+                    <input type="hidden" id="deleteItemId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDeleteItem()">
+                        <i class="bi bi-trash me-1"></i>Oo, Burahin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Default sample dataset matching the requested campus items
+        const INITIAL_ITEMS = [
+            {
+                id: 1,
+                item_name: 'Student ID - Juan Dela Cruz',
+                report_type: 'Found',
+                category: 'ID',
+                location_text: 'Main Library 2nd Floor',
+                date_reported: '2026-12-10',
+                description: 'School identification card with lanyard found near study table.',
+                status: 'Open',
+                claim: null
+            },
+            {
+                id: 2,
+                item_name: 'Black Casio Scientific Calculator',
+                report_type: 'Lost',
+                category: 'Gadget',
+                location_text: 'Room 302',
+                date_reported: '2026-12-11',
+                description: 'fx-991ES PLUS with slide-on hard cover after morning math class.',
+                status: 'Open',
+                claim: null
+            },
+            {
+                id: 3,
+                item_name: 'Blue Hydro Flask Tumbler',
+                report_type: 'Found',
+                category: 'Personal Item',
+                location_text: 'Gymnasium Bleachers',
+                date_reported: '2026-12-12',
+                description: '32oz cobalt blue insulated tumbler with minor bottom dent.',
+                status: 'Claimed',
+                claim: {
+                    claimant_name: 'Maria Santos',
+                    contact_info: '2024-01842 / 0917-555-0192',
+                    date_claimed: '2026-12-12',
+                    verification_notes: 'Verified via school ID and matched tumbler sticker.'
+                }
+            },
+            {
+                id: 4,
+                item_name: 'Brown Leather Wallet',
+                report_type: 'Found',
+                category: 'Wallet',
+                location_text: 'Canteen Area',
+                date_reported: '2026-12-13',
+                description: 'Bi-fold brown leather wallet turned in by canteen staff.',
+                status: 'Open',
+                claim: null
+            }
+        ];
+
+        let items = cloneItems(INITIAL_ITEMS);
+        let nextId = 5;
+
+        // Bootstrap modal instances
+        let createModalInstance;
+        let editModalInstance;
+        let claimModalInstance;
+        let deleteModalInstance;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            createModalInstance = new bootstrap.Modal(document.getElementById('createItemModal'));
+            editModalInstance = new bootstrap.Modal(document.getElementById('editItemModal'));
+            claimModalInstance = new bootstrap.Modal(document.getElementById('claimItemModal'));
+            deleteModalInstance = new bootstrap.Modal(document.getElementById('deleteItemModal'));
+
+            // Live search/filter listeners
+            document.getElementById('searchInput').addEventListener('input', renderItems);
+            document.getElementById('typeFilter').addEventListener('change', renderItems);
+            document.getElementById('statusFilter').addEventListener('change', renderItems);
+
+            renderItems();
+        });
+
+        function cloneItems(source) {
+            return source.map(item => ({
+                ...item,
+                claim: item.claim ? { ...item.claim } : null
+            }));
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text ?? '';
+            return div.innerHTML;
+        }
+
+        function showFlash(type, message) {
+            const container = document.getElementById('alertContainer');
+            container.innerHTML = `
+                <div class="alert alert-${escapeHtml(type)} alert-dismissible fade show shadow-sm" role="alert">
+                    ${escapeHtml(message)}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        }
+
+        function getFilteredItems() {
+            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            const type = document.getElementById('typeFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            return items.filter(item => {
+                const matchesSearch =
+                    search === '' ||
+                    item.item_name.toLowerCase().includes(search) ||
+                    item.category.toLowerCase().includes(search) ||
+                    item.location_text.toLowerCase().includes(search) ||
+                    (item.description && item.description.toLowerCase().includes(search));
+
+                const matchesType = type === '' || item.report_type === type;
+                const matchesStatus = status === '' || item.status === status;
+
+                return matchesSearch && matchesType && matchesStatus;
+            });
+        }
+
+        function renderItems() {
+            const tbody = document.getElementById('itemsTableBody');
+            const filtered = getFilteredItems();
+
+            document.getElementById('totalCountBadge').textContent =
+                `${filtered.length} ${filtered.length === 1 ? 'Item' : 'Items'}`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            Walang nakitang item records na tugma sa filter mo.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const isLost = item.report_type === 'Lost';
+                const isClaimed = item.status === 'Claimed';
+
+                const typeBadge = isLost
+                    ? `<span class="badge bg-danger">Lost</span>`
+                    : `<span class="badge bg-info text-dark">Found</span>`;
+
+                const statusBadge = isClaimed
+                    ? `<span class="badge badge-soft-claimed">Claimed</span>`
+                    : `<span class="badge badge-soft-open">Open</span>`;
+
+                let claimInfoHtml = '';
+                if (isClaimed && item.claim) {
+                    claimInfoHtml = `
+                        <div class="small text-success mt-1">
+                            <i class="bi bi-person-check-fill me-1"></i>
+                            Claimed by: <strong>${escapeHtml(item.claim.claimant_name)}</strong>
+                            (${escapeHtml(item.claim.date_claimed)})
+                            <span class="text-muted">&bull; ${escapeHtml(item.claim.contact_info)}</span>
+                            ${item.claim.verification_notes
+                                ? `<div class="text-muted fst-italic">Note: ${escapeHtml(item.claim.verification_notes)}</div>`
+                                : ''}
+                        </div>
+                    `;
+                }
+
+                const claimButtonHtml = !isClaimed
+                    ? `<button type="button" class="btn btn-sm btn-success" onclick="openClaimModal(${item.id})">
+                           <i class="bi bi-check2-circle me-1"></i>Claim
+                       </button>`
+                    : '';
+
+                return `
+                    <tr>
+                        <td class="text-muted fw-medium">${Number(item.id)}</td>
+                        <td>
+                            <div class="fw-semibold text-dark">${escapeHtml(item.item_name)}</div>
+                            ${item.description
+                                ? `<div class="small text-muted">${escapeHtml(item.description)}</div>`
+                                : ''}
+                            ${claimInfoHtml}
+                        </td>
+                        <td>${typeBadge}</td>
+                        <td>${escapeHtml(item.category)}</td>
+                        <td><i class="bi bi-geo-alt text-secondary me-1"></i>${escapeHtml(item.location_text)}</td>
+                        <td class="text-nowrap">${escapeHtml(item.date_reported)}</td>
+                        <td>${statusBadge}</td>
+                        <td class="text-end action-btns">
+                            <div class="d-inline-flex gap-1">
+                                ${claimButtonHtml}
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openEditModal(${item.id})">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="openDeleteModal(${item.id})">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleFilterSubmit(event) {
+            event.preventDefault();
+            renderItems();
+        }
+
+        function resetFilters(event) {
+            if (event) event.preventDefault();
+            document.getElementById('searchInput').value = '';
+            document.getElementById('typeFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            renderItems();
+        }
+
+        function resetSampleData() {
+            items = cloneItems(INITIAL_ITEMS);
+            nextId = 5;
+            resetFilters();
+            showFlash('info', 'Naibalik sa unang sample records ang preview list.');
+        }
+
+        function showValidationErrors(containerId, errors) {
+            const el = document.getElementById(containerId);
+            if (!errors.length) {
+                el.classList.add('d-none');
+                el.innerHTML = '';
+                return;
+            }
+            el.classList.remove('d-none');
+            el.innerHTML = `<ul class="mb-0">${errors.map(err => `<li>${escapeHtml(err)}</li>`).join('')}</ul>`;
+        }
+
+        // CREATE handlers
+        function openCreateModal() {
+            document.getElementById('createItemForm').reset();
+            document.getElementById('createDateReported').value = new Date().toISOString().split('T')[0];
+            showValidationErrors('createErrors', []);
+            createModalInstance.show();
+        }
+
+        function handleCreateSubmit(event) {
+            event.preventDefault();
+            const item_name = document.getElementById('createItemName').value.trim();
+            const report_type = document.getElementById('createReportType').value;
+            const date_reported = document.getElementById('createDateReported').value.trim();
+            const category = document.getElementById('createCategory').value.trim();
+            const location_text = document.getElementById('createLocation').value.trim();
+            const description = document.getElementById('createDescription').value.trim();
+
+            const errors = [];
+            if (!item_name) errors.push('Kailangan ang pangalan ng item.');
+            if (!category) errors.push('Kailangan ang kategorya (hal. ID, Gadget, Bag, Wallet).');
+            if (!location_text) errors.push('Kailangan ang lokasyon sa campus kung saan nawala o napulot.');
+            if (!date_reported) errors.push('Kailangan ang petsa ng pag-report.');
+
+            if (errors.length > 0) {
+                showValidationErrors('createErrors', errors);
+                return;
+            }
+
+            items.unshift({
+                id: nextId++,
+                item_name,
+                report_type,
+                category,
+                location_text,
+                date_reported,
+                description,
+                status: 'Open',
+                claim: null
+            });
+
+            createModalInstance.hide();
+            renderItems();
+            showFlash('success', 'Na-save nang maayos ang item report (UI Preview).');
+        }
+
+        // EDIT handlers
+        function openEditModal(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            showValidationErrors('editErrors', []);
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('editItemIdBadge').textContent = `#${item.id}`;
+            document.getElementById('editItemName').value = item.item_name;
+            document.getElementById('editReportType').value = item.report_type;
+            document.getElementById('editStatus').value = item.status;
+            document.getElementById('editCategory').value = item.category;
+            document.getElementById('editLocation').value = item.location_text;
+            document.getElementById('editDateReported').value = item.date_reported;
+            document.getElementById('editDescription').value = item.description || '';
+
+            editModalInstance.show();
+        }
+
+        function handleEditSubmit(event) {
+            event.preventDefault();
+            const id = Number(document.getElementById('editItemId').value);
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            const item_name = document.getElementById('editItemName').value.trim();
+            const report_type = document.getElementById('editReportType').value;
+            const status = document.getElementById('editStatus').value;
+            const category = document.getElementById('editCategory').value.trim();
+            const location_text = document.getElementById('editLocation').value.trim();
+            const date_reported = document.getElementById('editDateReported').value.trim();
+            const description = document.getElementById('editDescription').value.trim();
+
+            const errors = [];
+            if (!item_name) errors.push('Kailangan ang pangalan ng item.');
+            if (!category) errors.push('Kailangan ang kategorya.');
+            if (!location_text) errors.push('Kailangan ang lokasyon sa campus.');
+            if (!date_reported) errors.push('Kailangan ang petsa ng pag-report.');
+
+            if (errors.length > 0) {
+                showValidationErrors('editErrors', errors);
+                return;
+            }
+
+            item.item_name = item_name;
+            item.report_type = report_type;
+            item.status = status;
+            item.category = category;
+            item.location_text = location_text;
+            item.date_reported = date_reported;
+            item.description = description;
+
+            editModalInstance.hide();
+            renderItems();
+            showFlash('success', 'Na-update ang detalye ng item (UI Preview).');
+        }
+
+        // CLAIM handlers
+        function openClaimModal(id) {
+            const item = items.find(i => i.id === id);
+            if (!item || item.status === 'Claimed') return;
+
+            showValidationErrors('claimErrors', []);
+            document.getElementById('claimItemForm').reset();
+            document.getElementById('claimItemId').value = item.id;
+            document.getElementById('claimSummaryTitle').textContent = item.item_name;
+            document.getElementById('claimSummaryMeta').textContent =
+                `Type: ${item.report_type} • Category: ${item.category} • Location: ${item.location_text}`;
+            document.getElementById('dateClaimed').value = new Date().toISOString().split('T')[0];
+
+            claimModalInstance.show();
+        }
+
+        function handleClaimSubmit(event) {
+            event.preventDefault();
+            const id = Number(document.getElementById('claimItemId').value);
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            const claimant_name = document.getElementById('claimantName').value.trim();
+            const contact_info = document.getElementById('claimContactInfo').value.trim();
+            const date_claimed = document.getElementById('dateClaimed').value.trim();
+            const verification_notes = document.getElementById('verificationNotes').value.trim();
+
+            const errors = [];
+            if (!claimant_name) errors.push('Ilagay ang buong pangalan ng magke-claim.');
+            if (!contact_info) errors.push('Ilagay ang contact number o student/ID info.');
+            if (!date_claimed) errors.push('Ilagay ang petsa ng pag-claim.');
+
+            if (errors.length > 0) {
+                showValidationErrors('claimErrors', errors);
+                return;
+            }
+
+            item.status = 'Claimed';
+            item.claim = {
+                claimant_name,
+                contact_info,
+                date_claimed,
+                verification_notes
+            };
+
+            claimModalInstance.hide();
+            renderItems();
+            showFlash('success', 'Na-record ang claim at na-update ang status sa Claimed (UI Preview).');
+        }
+
+        // DELETE handlers
+        function openDeleteModal(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('deleteItemId').value = item.id;
+            document.getElementById('deleteItemName').textContent = `#${item.id} — ${item.item_name}`;
+            document.getElementById('deleteItemDetails').textContent =
+                `${item.report_type} • ${item.category} • ${item.location_text} (${item.date_reported})`;
+
+            deleteModalInstance.show();
+        }
+
+        function confirmDeleteItem() {
+            const id = Number(document.getElementById('deleteItemId').value);
+            items = items.filter(i => i.id !== id);
+
+            deleteModalInstance.hide();
+            renderItems();
+            showFlash('success', 'Nabura ang item record (UI Preview).');
+        }
+    </script>
+</body>
+</html>
