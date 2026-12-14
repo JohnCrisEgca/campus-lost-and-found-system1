@@ -1,6 +1,24 @@
 <?php
 declare(strict_types=1);
 
+// Optional local settings (see config/local.example.php). Real environment variables win.
+$localConfig = __DIR__ . '/config/local.php';
+if (is_file($localConfig)) {
+    foreach (require $localConfig as $key => $value) {
+        if (getenv($key) === false) {
+            putenv($key . '=' . $value);
+        }
+    }
+}
+
+// Without this, "today" follows the server default and can reject a report dated today.
+date_default_timezone_set(getenv('APP_TIMEZONE') ?: 'Asia/Manila');
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: same-origin');
+
+ini_set('session.use_strict_mode', '1');
 session_set_cookie_params([
     'httponly' => true,
     'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -55,9 +73,15 @@ function takeFlash(): ?array
 function render(string $view, array $data = []): void
 {
     extract($data, EXTR_SKIP);
+
+    // Render the view first so it can set $pageTitle before the header prints it.
+    ob_start();
+    require __DIR__ . '/app/views/' . $view . '.php';
+    $content = ob_get_clean();
+
     $flash = takeFlash();
     require __DIR__ . '/app/views/layout/header.php';
-    require __DIR__ . '/app/views/' . $view . '.php';
+    echo $content;
     require __DIR__ . '/app/views/layout/footer.php';
 }
 

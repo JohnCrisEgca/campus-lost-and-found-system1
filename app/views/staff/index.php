@@ -25,6 +25,25 @@
         <div class="empty-state"><span class="empty-icon">♡</span><h3>All caught up.</h3><p>There are no claim requests waiting for review.</p><a class="button button-dark btn" href="index.php">Back to the board</a></div>
     <?php endif; ?>
 
+    <?php if ($history): ?>
+        <div class="staff-section-heading item-management-heading"><h2>Recent decisions</h2></div>
+        <div class="table-responsive staff-table-wrap">
+            <table class="table align-middle staff-table history-table">
+                <thead><tr><th>Item</th><th>Claimant</th><th>Decision</th><th>Date</th></tr></thead>
+                <tbody>
+                <?php foreach ($history as $record): ?>
+                    <tr>
+                        <td><strong><?= e($record['item_name']) ?></strong></td>
+                        <td><?= e($record['claimant_name']) ?><span class="history-contact"><?= e($record['contact_info']) ?></span></td>
+                        <td><span class="status-badge status-<?= strtolower(e($record['claim_status'])) ?>"><?= e($record['claim_status']) ?></span></td>
+                        <td><?= $record['claim_status'] === 'Approved' ? 'Claimed' : 'Submitted' ?> <?= e((new DateTime($record['date_claimed'] ?? $record['created_at']))->format('M j, Y')) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+
     <div class="staff-section-heading item-management-heading"><h2>Item reports <span><?= e(count($items)) ?></span></h2><a class="text-link" href="index.php?action=create">＋ Add a report</a></div>
     <?php if ($items): ?>
         <div class="table-responsive staff-table-wrap">

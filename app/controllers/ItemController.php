@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 final class ItemController
 {
+    private const PER_PAGE = 9;
+
     public function __construct(private ItemModel $items)
     {
     }
@@ -36,16 +38,47 @@ final class ItemController
                 return;
             case 'home':
             default:
-                $query = trim($this->queryString('q'));
-                $type = $this->queryString('type');
-                $category = $this->queryString('category');
-                render('items/index', [
-                    'items' => $this->items->search($query, $type, $category),
-                    'stats' => $this->items->stats(),
-                    'categories' => ItemModel::categories(),
-                    'filters' => ['q' => $query, 'type' => $type, 'category' => $category],
-                ]);
+                $this->home();
         }
+    }
+
+    private function home(): void
+    {
+        $filters = [
+            'q' => trim($this->queryString('q')),
+            'type' => $this->queryString('type'),
+            'category' => $this->queryString('category'),
+            'status' => $this->queryString('status'),
+        ];
+        $total = $this->items->countSearch($filters);
+        $pages = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min($pages, max(1, (int) $this->queryString('page')));
+
+        render('items/index', [
+            'items' => $this->items->search($filters, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'stats' => $this->items->stats(),
+            'categories' => ItemModel::categories(),
+            'filters' => $filters,
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+        ]);
+    }
+
+    private function claim(): void
+    {
+        render('items/claim', ['item' => $this->claimableItem(), 'errors' => [], 'old' => []]);
+    }
+
+    private function claimableItem(): array
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $item = $id ? $this->items->find($id) : null;
+        if (!$item || $item['status'] !== 'Open') {
+            flash('That item is no longer available to claim.', 'error');
+            redirect('index.php');
+        }
+        return $item;
     }
 
     private function handlePost(string $action): void
@@ -136,13 +169,7 @@ final class ItemController
 
     private function submitClaim(): void
     {
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-        $item = $id ? $this->items->find($id) : null;
-        if (!$item || $item['status'] !== 'Open') {
-            flash('That item is no longer available to claim.', 'error');
-            redirect('index.php');
-        }
-
+        $item = $this->claimableItem();
         $claim = [
             'claimant_name' => trim($this->postString('claimant_name')),
             'contact_info' => trim($this->postString('contact_info')),
@@ -160,7 +187,7 @@ final class ItemController
         }
         if (!$errors) {
             try {
-                if ($this->items->requestClaim($id, $claim)) {
+                if ($this->items->requestClaim((int) $item['id'], $claim)) {
                     flash('Your claim was sent to campus staff for review.');
                 } else {
                     flash('This item has already been claimed.', 'error');
@@ -194,7 +221,7 @@ final class ItemController
     private function review(): void
     {
         $this->requireStaff();
-        $id = $this->postId();
+        $id = $this->postId('claim_id');
         $decision = $this->postString('decision');
         if (!$id || !in_array($decision, ['Approved', 'Rejected'], true)) {
             flash('That review request was not valid.', 'error');
@@ -245,6 +272,7 @@ final class ItemController
         render('staff/index', [
             'claims' => $this->items->pendingClaims(),
             'items' => $this->items->allItems(),
+            'history' => $this->items->reviewedClaims(),
         ]);
     }
 
@@ -297,9 +325,9 @@ final class ItemController
         return $errors;
     }
 
-    private function postId(): ?int
+    private function postId(string $key = 'id'): ?int
     {
-        $raw = $_POST['id'] ?? null;
+        $raw = $_POST[$key] ?? null;
         if (!is_string($raw) && !is_int($raw)) {
             return null;
         }

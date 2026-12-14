@@ -7,11 +7,36 @@ final class ItemModel
     {
     }
 
-    public function search(string $query = '', string $type = '', string $category = ''): array
+    public function search(array $filters = [], int $limit = 9, int $offset = 0): array
     {
-        $sql = "SELECT id, item_name, report_type, category, location_text, date_reported,
-                       description, status, created_at
-                FROM items WHERE 1 = 1";
+        [$where, $params] = $this->filterSql($filters);
+        // $limit and $offset are typed ints, so they are safe to place in the SQL directly.
+        $statement = $this->db->prepare(
+            "SELECT id, item_name, report_type, category, location_text, date_reported,
+                    description, status, created_at
+             FROM items {$where}
+             ORDER BY (status = 'Open') DESC, date_reported DESC, id DESC
+             LIMIT {$limit} OFFSET {$offset}"
+        );
+        $statement->execute($params);
+        return $statement->fetchAll();
+    }
+
+    public function countSearch(array $filters = []): int
+    {
+        [$where, $params] = $this->filterSql($filters);
+        $statement = $this->db->prepare("SELECT COUNT(*) FROM items {$where}");
+        $statement->execute($params);
+        return (int) $statement->fetchColumn();
+    }
+
+    private function filterSql(array $filters): array
+    {
+        $query = $filters['q'] ?? '';
+        $type = $filters['type'] ?? '';
+        $category = $filters['category'] ?? '';
+        $status = $filters['status'] ?? '';
+        $sql = 'WHERE 1 = 1';
         $params = [];
 
         if ($query !== '') {
@@ -28,11 +53,12 @@ final class ItemModel
             $sql .= ' AND category = :category';
             $params['category'] = $category;
         }
+        if (in_array($status, ['Open', 'Claimed'], true)) {
+            $sql .= ' AND status = :status';
+            $params['status'] = $status;
+        }
 
-        $sql .= " ORDER BY (status = 'Open') DESC, date_reported DESC, id DESC";
-        $statement = $this->db->prepare($sql);
-        $statement->execute($params);
-        return $statement->fetchAll();
+        return [$sql, $params];
     }
 
     public function stats(): array
@@ -138,6 +164,19 @@ final class ItemModel
         )->fetchAll();
     }
 
+    public function reviewedClaims(int $limit = 20): array
+    {
+        return $this->db->query(
+            "SELECT c.claimant_name, c.contact_info, c.claim_status, c.date_claimed, c.created_at,
+                    i.item_name
+             FROM claims c
+             JOIN items i ON i.id = c.item_id
+             WHERE c.claim_status <> 'Pending'
+             ORDER BY c.created_at DESC, c.id DESC
+             LIMIT {$limit}"
+        )->fetchAll();
+    }
+
     public function reviewClaim(int $claimId, string $decision): bool
     {
         if (!in_array($decision, ['Approved', 'Rejected'], true)) {
@@ -171,8 +210,8 @@ final class ItemModel
                     "UPDATE items SET status = 'Claimed' WHERE id = :id"
                 )->execute(['id' => $itemId]);
                 $this->db->prepare(
-                    "UPDATE claims SET claim_status = 'Approved', date_claimed = CURRENT_DATE WHERE id = :id"
-                )->execute(['id' => $claimId]);
+                    "UPDATE claims SET claim_status = 'Approved', date_claimed = :claimed WHERE id = :id"
+                )->execute(['claimed' => date('Y-m-d'), 'id' => $claimId]);
             } else {
                 $this->db->prepare(
                     "UPDATE claims SET claim_status = 'Rejected' WHERE id = :id"
