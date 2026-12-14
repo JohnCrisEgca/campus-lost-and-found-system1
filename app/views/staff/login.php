@@ -1,11 +1,17 @@
-<?php $pageTitle = 'Staff sign in'; ?>
-<section class="form-page staff-page">
-    <a class="back-link" href="index.php">← Back to the board</a>
-    <div class="form-heading"><p class="eyebrow">CAMPUS TEAM</p><h1>Staff sign in.</h1><p>Review claim requests and help reunite people with their things.</p></div>
-    <?php if ($errors): ?><div class="form-errors" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-    <form class="form-card" method="post" action="index.php?action=staff-login">
-        <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
-        <label>Staff password<input class="form-control" type="password" name="password" required autocomplete="current-password"></label>
-        <div class="form-actions"><button class="button button-dark btn" type="submit">Sign in <span aria-hidden="true">→</span></button></div>
-    </form>
-</section>
+<?php $pageTitle = 'Staff login'; ?>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <h1 class="h3 mb-3 text-center">Staff login</h1>
+
+        <?php if ($error): ?>
+            <div class="alert alert-danger" role="alert"><?= e($error) ?></div>
+        <?php endif; ?>
+
+        <form class="card card-body" method="post" action="index.php?action=staff-login">
+            <?= csrfField() ?>
+            <label class="form-label" for="password">Staff password</label>
+            <input class="form-control mb-3" id="password" type="password" name="password" required autocomplete="current-password">
+            <button class="btn btn-success" type="submit">Sign in</button>
+        </form>
+    </div>
+</div>

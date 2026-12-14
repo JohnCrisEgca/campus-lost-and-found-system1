@@ -1,4 +1,5 @@
-# Apache only. Make sure the PHP app loads instead of the index.html mockup.
+# Apache only.
 DirectoryIndex index.php
+
 # Never serve the git folder.
 RedirectMatch 404 "/\.git(/|$)"

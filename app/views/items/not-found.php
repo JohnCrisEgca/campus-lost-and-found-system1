@@ -1,6 +1,6 @@
-<?php $pageTitle = 'Report not found'; ?>
-<section class="empty-state form-page">
-    <span class="empty-icon">✳</span><h3>We couldn’t find that report.</h3>
-    <p>It may have been removed or the link may be out of date.</p>
-    <a class="button button-dark btn" href="index.php">Back to the board</a>
-</section>
+<?php $pageTitle = 'Page not found'; ?>
+<div class="text-center py-5">
+    <h1 class="h3">Page not found</h1>
+    <p class="text-secondary">The report may have been removed or the link is wrong.</p>
+    <a class="btn btn-success" href="index.php">Back to home</a>
+</div>
