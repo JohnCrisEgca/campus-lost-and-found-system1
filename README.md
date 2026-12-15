@@ -6,11 +6,8 @@ A PHP MVC web application where students report lost and found items, ask to cla
 
 | # | Name | Contribution |
 |---|------|--------------|
-| 1 |      |              |
-| 2 |      |              |
-| 3 |      |              |
-| 4 |      |              |
-| 5 |      |              |
+| 1 | John Cris G. Egca | Home page and item board, reports (Create, Read, Update, Delete), MVC routes |
+| 2 | Ryan M. Balinas | Database and connection, claims and staff desk, testing |
 
 ## Built with
 

@@ -20,17 +20,14 @@ Para ibalik sa umpisa ang data: sa phpMyAdmin, i-Drop ang `campus_lost_found`, t
 7. **Delete:** burahin ang isang report.
 8. **Responsive:** F12, tapos Ctrl+Shift+M para sa itsura sa phone.
 
-## Hatian ng report (5 miyembro)
+## Hatian ng report (2 miyembro)
 
 | Miyembro | Paksa | Files na ipapakita |
 |----------|-------|--------------------|
-| 1 | Introduction: problema at layunin, home page | `app/views/items/index.php` |
-| 2 | MVC at routes | `index.php`, `app/controllers/` |
-| 3 | Database at connection | `config/database.php`, `database/lost_and_found.sql` |
-| 4 | CRUD demo | `app/models/ItemModel.php` |
-| 5 | Claim, staff, security at testing | `app/models/ClaimModel.php`, `TESTING.md` |
+| John Cris G. Egca | Introduction: problema at layunin, home page, MVC at routes, CRUD demo (hakbang 1 hanggang 3, 6 at 7) | `app/views/items/index.php`, `index.php`, `app/controllers/ItemController.php`, `app/models/ItemModel.php` |
+| Ryan M. Balinas | Database at connection, claim at staff, security at testing (hakbang 4, 5 at 8) | `config/database.php`, `database/lost_and_found.sql`, `app/models/ClaimModel.php`, `TESTING.md` |
 
-Kung apat lang kayo, pagsamahin ang 1 at 2.
+Magpalitan ayon sa numero ng hakbang sa daloy ng demo sa itaas. Dapat kayang ipaliwanag ng dalawa ang buong system, dahil puwedeng magtanong ang titser sa alinman sa inyo.
 
 ## Paano i-explain ang MVC
 
