@@ -1,5 +1,5 @@
 <!-- Welcome banner -->
-<section class="bg-white border rounded-3 p-4 p-md-5 mb-4 text-center">
+<section class="surface border rounded-3 p-4 p-md-5 mb-4 text-center">
     <h1 class="display-6 fw-bold">Campus Lost and Found</h1>
     <p class="lead text-secondary">Lost or found something on campus? Report it here so it can get back to its owner.</p>
     <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
@@ -77,7 +77,7 @@
                     <p class="card-text text-truncate"><?= e($item['description'] ?: 'No description.') ?></p>
                     <p class="small mb-0"><strong>Location:</strong> <?= e($item['location_text']) ?></p>
                 </div>
-                <div class="card-footer bg-white d-flex gap-2">
+                <div class="card-footer bg-transparent d-flex gap-2">
                     <a class="btn btn-sm btn-outline-success" href="index.php?action=view&amp;id=<?= e($item['id']) ?>">View details</a>
                     <?php if ($item['status'] === 'Open'): ?>
                         <a class="btn btn-sm btn-success" href="index.php?action=claim&amp;id=<?= e($item['id']) ?>"><?= e(claimLabel($item['report_type'])) ?></a>

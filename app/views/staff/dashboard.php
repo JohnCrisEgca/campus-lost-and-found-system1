@@ -26,7 +26,7 @@
                         <dd class="col-8"><?= e(formatDate($claim['created_at'])) ?></dd>
                     </dl>
                 </div>
-                <div class="card-footer bg-white d-flex gap-2">
+                <div class="card-footer bg-transparent d-flex gap-2">
                     <form method="post" action="index.php?action=staff-review"
                           data-confirm="Approve this claim and mark the item as claimed?">
                         <?= csrfField() ?>

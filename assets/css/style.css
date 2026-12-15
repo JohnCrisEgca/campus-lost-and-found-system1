@@ -1,15 +1,45 @@
-/* Layout and components come from Bootstrap. This file only sets our green color. */
+/* Layout and components come from Bootstrap. This file sets the dark theme,
+   the green accent color and the background picture. */
 
 :root {
-    --brand: #235c42;
-    --brand-dark: #194a35;
-    --bs-success-rgb: 35, 92, 66;
-    --bs-link-color-rgb: 35, 92, 66;
-    --bs-link-hover-color-rgb: 25, 74, 53;
+    --brand: #235c42;          /* navbar green */
+    --accent: #8fc1a9;         /* buttons, links and numbers on dark surfaces */
+    --accent-hover: #a9d3bf;
+    --accent-ink: #0d1f17;     /* dark text on top of the accent color */
+    --surface: rgba(14, 13, 12, 0.86);
 }
 
-body {
-    background-color: #f6f7f3;
+[data-bs-theme="dark"] {
+    --bs-body-bg: #0e0d0c;     /* shown only while the picture loads */
+    --bs-body-bg-rgb: 14, 13, 12;
+    --bs-link-color-rgb: 143, 193, 169;
+    --bs-link-hover-color-rgb: 169, 211, 191;
+    --bs-border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Navbar links: brighter than Bootstrap's default so they are easy to read on the green bar. */
+.navbar {
+    --bs-navbar-color: rgba(255, 255, 255, 0.88);
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+}
+
+/* Background picture: fixed behind everything, darkened so the text stays easy to read. */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    background:
+        linear-gradient(rgba(8, 8, 7, 0.45), rgba(8, 8, 7, 0.72)),
+        url("../img/background.jpg") center / cover no-repeat;
+}
+
+.text-secondary {
+    color: #b4bbc2 !important;   /* lighter gray for small and muted text */
 }
 
 .bg-brand {
@@ -17,36 +47,108 @@ body {
 }
 
 .text-brand {
-    color: var(--brand);
+    color: var(--accent);
 }
 
-.btn-success {
-    --bs-btn-bg: var(--brand);
-    --bs-btn-border-color: var(--brand);
-    --bs-btn-hover-bg: var(--brand-dark);
-    --bs-btn-hover-border-color: var(--brand-dark);
-    --bs-btn-active-bg: var(--brand-dark);
-    --bs-btn-active-border-color: var(--brand-dark);
+/* Panels sit on top of the picture, so they are almost solid. */
+.card {
+    --bs-card-bg: var(--surface);
 }
 
-.btn-outline-success {
-    --bs-btn-color: var(--brand);
-    --bs-btn-border-color: var(--brand);
-    --bs-btn-hover-bg: var(--brand);
-    --bs-btn-hover-border-color: var(--brand);
-    --bs-btn-active-bg: var(--brand);
-    --bs-btn-active-border-color: var(--brand);
+.surface,
+.site-footer {
+    background-color: var(--surface);
 }
 
-.pagination {
-    --bs-pagination-color: var(--brand);
-    --bs-pagination-hover-color: var(--brand-dark);
-    --bs-pagination-active-bg: var(--brand);
-    --bs-pagination-active-border-color: var(--brand);
+.card,
+.surface,
+.site-footer {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.form-control,
+.form-select {
+    background-color: rgba(8, 8, 7, 0.72);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--brand);
-    box-shadow: 0 0 0 0.25rem rgba(35, 92, 66, 0.2);
+    background-color: rgba(8, 8, 7, 0.88);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.25rem rgba(143, 193, 169, 0.25);
+}
+
+.btn-success {
+    --bs-btn-color: var(--accent-ink);
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: var(--accent-ink);
+    --bs-btn-hover-bg: var(--accent-hover);
+    --bs-btn-hover-border-color: var(--accent-hover);
+    --bs-btn-active-color: var(--accent-ink);
+    --bs-btn-active-bg: var(--accent-hover);
+    --bs-btn-active-border-color: var(--accent-hover);
+    --bs-btn-focus-shadow-rgb: 143, 193, 169;
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: var(--accent-ink);
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-color: var(--accent-ink);
+    --bs-btn-active-bg: var(--accent);
+    --bs-btn-active-border-color: var(--accent);
+    --bs-btn-focus-shadow-rgb: 143, 193, 169;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #c4cad0;
+    --bs-btn-border-color: #8f979e;
+    --bs-btn-hover-color: #0e0d0c;
+    --bs-btn-hover-bg: #c4cad0;
+    --bs-btn-hover-border-color: #c4cad0;
+    --bs-btn-active-color: #0e0d0c;
+    --bs-btn-active-bg: #c4cad0;
+    --bs-btn-active-border-color: #c4cad0;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #ff8a93;
+    --bs-btn-border-color: #ff8a93;
+    --bs-btn-hover-color: #1d0a0c;
+    --bs-btn-hover-bg: #ff8a93;
+    --bs-btn-hover-border-color: #ff8a93;
+    --bs-btn-active-color: #1d0a0c;
+    --bs-btn-active-bg: #ff8a93;
+    --bs-btn-active-border-color: #ff8a93;
+}
+
+.text-bg-success {
+    color: var(--accent-ink) !important;
+    background-color: var(--accent) !important;
+}
+
+.pagination {
+    --bs-pagination-color: var(--accent);
+    --bs-pagination-bg: var(--surface);
+    --bs-pagination-border-color: rgba(255, 255, 255, 0.16);
+    --bs-pagination-hover-color: var(--accent-ink);
+    --bs-pagination-hover-bg: var(--accent-hover);
+    --bs-pagination-hover-border-color: var(--accent-hover);
+    --bs-pagination-focus-color: var(--accent-ink);
+    --bs-pagination-focus-bg: var(--accent-hover);
+    --bs-pagination-active-color: var(--accent-ink);
+    --bs-pagination-active-bg: var(--accent);
+    --bs-pagination-active-border-color: var(--accent);
+    --bs-pagination-disabled-color: rgba(222, 226, 230, 0.55);
+    --bs-pagination-disabled-bg: var(--surface);
+    --bs-pagination-disabled-border-color: rgba(255, 255, 255, 0.12);
 }
