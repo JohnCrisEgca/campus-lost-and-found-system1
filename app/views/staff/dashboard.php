@@ -85,7 +85,7 @@
     </div>
 <?php endif; ?>
 
-<!-- 3. All reports: edit or delete -->
+<!-- 3. Reports that are not claimed yet: edit or delete. Claimed items leave this list. -->
 <div class="d-flex justify-content-between align-items-center mb-2">
     <h2 class="h5 mb-0">All item reports <span class="badge text-bg-secondary"><?= e(count($items)) ?></span></h2>
     <a class="btn btn-sm btn-success" href="index.php?action=create">Add report</a>
@@ -121,7 +121,7 @@
                     </tr>
                 <?php endforeach; ?>
                 <?php if (!$items): ?>
-                    <tr><td colspan="5" class="text-center text-secondary">No item reports yet.</td></tr>
+                    <tr><td colspan="5" class="text-center text-secondary">No open item reports.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

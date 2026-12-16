@@ -60,9 +60,12 @@ final class ItemModel
         return $statement->fetch() ?: null;
     }
 
-    public function all(): array
+    /** Reports that are not claimed yet. Claimed items leave the staff list; their claim stays under Recent decisions. */
+    public function unclaimed(): array
     {
-        return $this->db->query('SELECT * FROM items ORDER BY created_at DESC, id DESC')->fetchAll();
+        return $this->db->query(
+            "SELECT * FROM items WHERE status <> 'Claimed' ORDER BY created_at DESC, id DESC"
+        )->fetchAll();
     }
 
     /** Numbers shown at the top of the home page. */

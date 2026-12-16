@@ -46,7 +46,7 @@ final class StaffController
         render('staff/dashboard', [
             'claims' => $this->claims->pending(),
             'history' => $this->claims->history(),
-            'items' => $this->items->all(),
+            'items' => $this->items->unclaimed(),
         ]);
     }
 }

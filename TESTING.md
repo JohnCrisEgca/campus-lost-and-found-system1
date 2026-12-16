@@ -15,7 +15,7 @@ Run these on your own computer (XAMPP) and write **Pass** or **Fail** in the las
 | 9 | Claim an item | Click "Claim item", fill in the form, send | Success message; request appears in Staff desk | |
 | 10 | Wrong password | Staff login with a wrong password | "Wrong password" message | |
 | 11 | Staff only | While signed out, open `index.php?action=staff` | Sent to the staff login page | |
-| 12 | Approve claim | Staff desk, click "Approve" | Item status becomes Claimed | |
+| 12 | Approve claim | Staff desk, click "Approve" | Item status becomes Claimed and it leaves "All item reports". The claim shows under "Recent decisions" | |
 | 13 | Decline claim | Send a new claim, click "Decline" | Claim is declined; item stays Open | |
 | 14 | Update a report | Staff desk, "Edit", change the name, save | New name is shown | |
 | 15 | Delete a report | Staff desk, "Delete", confirm | Item is removed from the list | |
