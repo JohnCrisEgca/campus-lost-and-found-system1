@@ -1,33 +1,34 @@
-/* Layout and components come from Bootstrap. This file sets the dark theme,
-   the green accent color and the background picture. */
+/* Layout and components come from Bootstrap. This file sets the light theme,
+   the slate accent color and the background picture. */
 
 :root {
-    --brand: #3a2819;          /* navbar: dark bronze */
-    --accent: #d9a66f;         /* bronze: buttons, links and numbers on dark surfaces */
-    --accent-hover: #ebc293;
-    --accent-ink: #1f1408;     /* dark text on top of the accent color */
-    --accent-rgb: 217, 166, 111;
-    --ok: #8fc1a9;             /* green stays for success statuses (Found, Approved) */
-    --ok-ink: #0d1f17;
-    --surface: rgba(14, 13, 12, 0.86);
+    --brand: #2b3541;          /* navbar: dark slate */
+    --accent: #36506a;         /* slate blue: buttons, links and numbers */
+    --accent-hover: #243648;
+    --accent-ink: #ffffff;     /* text on top of the accent color */
+    --accent-rgb: 54, 80, 106;
+    --surface: rgba(255, 255, 255, 0.9);
+    --line: #a9b2bc;           /* visible edge for boxes, inputs and buttons */
 }
 
-[data-bs-theme="dark"] {
-    --bs-body-bg: #0e0d0c;     /* shown only while the picture loads */
-    --bs-body-bg-rgb: 14, 13, 12;
-    --bs-link-color-rgb: 217, 166, 111;
-    --bs-link-hover-color-rgb: 235, 194, 147;
-    --bs-border-color: rgba(255, 255, 255, 0.16);
+[data-bs-theme="light"] {
+    --bs-body-bg: #d6d9dd;     /* shown only while the picture loads */
+    --bs-body-bg-rgb: 214, 217, 221;
+    --bs-body-color: #1d242c;
+    --bs-body-color-rgb: 29, 36, 44;
+    --bs-link-color-rgb: 22, 52, 84;
+    --bs-link-hover-color-rgb: 10, 30, 54;
+    --bs-border-color: #c3cad1;
 }
 
-/* Navbar links: brighter than Bootstrap's default so they are easy to read on the green bar. */
+/* Navbar links on the dark slate bar. */
 .navbar {
     --bs-navbar-color: rgba(255, 255, 255, 0.88);
     --bs-navbar-hover-color: #fff;
     --bs-navbar-active-color: #fff;
 }
 
-/* Background picture: fixed behind everything, darkened so the text stays easy to read. */
+/* Background picture: fixed behind everything. A light veil keeps the gray steady behind plain text. */
 body::before {
     content: "";
     position: fixed;
@@ -37,12 +38,12 @@ body::before {
     left: 0;
     z-index: -1;
     background:
-        linear-gradient(rgba(8, 8, 7, 0.45), rgba(8, 8, 7, 0.72)),
+        linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)),
         url("../img/background.jpg") center / cover no-repeat;
 }
 
 .text-secondary {
-    color: #b4bbc2 !important;   /* lighter gray for small and muted text */
+    color: #3c444d !important;   /* dark gray for small and muted text, readable on the picture too */
 }
 
 .bg-brand {
@@ -53,14 +54,10 @@ body::before {
     color: var(--accent);
 }
 
-/* Panels sit on top of the picture, so they are almost solid. */
+/* Panels sit on top of the picture, so they are almost solid, with a clear edge and a soft shadow. */
 .card {
     --bs-card-bg: var(--surface);
-}
-
-.surface,
-.site-footer {
-    background-color: var(--surface);
+    --bs-card-border-color: var(--line);
 }
 
 .card,
@@ -70,38 +67,58 @@ body::before {
     backdrop-filter: blur(6px);
 }
 
+.surface {
+    background-color: var(--surface);
+    border-color: var(--line) !important;
+}
+
+.card,
+.surface {
+    box-shadow: 0 2px 8px rgba(29, 36, 44, 0.12);
+}
+
+.site-footer {
+    background-color: var(--surface);
+    border-top-color: var(--line) !important;
+}
+
 .table {
     --bs-table-bg: transparent;
 }
 
 .form-control,
 .form-select {
-    background-color: rgba(8, 8, 7, 0.72);
-    border-color: rgba(255, 255, 255, 0.22);
+    background-color: #fff;
+    border-color: var(--line);
 }
 
 .form-control:focus,
 .form-select:focus {
-    background-color: rgba(8, 8, 7, 0.88);
     border-color: var(--accent);
-    box-shadow: 0 0 0 0.25rem rgba(var(--accent-rgb), 0.3);
+    box-shadow: 0 0 0 0.25rem rgba(var(--accent-rgb), 0.25);
+}
+
+/* Buttons: slate, so they match the gray picture, with an edge and a small shadow so every button box stays visible. */
+.btn {
+    box-shadow: 0 1px 2px rgba(29, 36, 44, 0.22);
 }
 
 .btn-success {
     --bs-btn-color: var(--accent-ink);
     --bs-btn-bg: var(--accent);
-    --bs-btn-border-color: var(--accent);
+    --bs-btn-border-color: var(--accent-hover);
     --bs-btn-hover-color: var(--accent-ink);
     --bs-btn-hover-bg: var(--accent-hover);
     --bs-btn-hover-border-color: var(--accent-hover);
     --bs-btn-active-color: var(--accent-ink);
     --bs-btn-active-bg: var(--accent-hover);
     --bs-btn-active-border-color: var(--accent-hover);
-    --bs-btn-focus-shadow-rgb: 217, 166, 111;
+    --bs-btn-focus-shadow-rgb: 54, 80, 106;
 }
 
 .btn-outline-success {
     --bs-btn-color: var(--accent);
+    --bs-btn-bg: rgba(255, 255, 255, 0.75);
     --bs-btn-border-color: var(--accent);
     --bs-btn-hover-color: var(--accent-ink);
     --bs-btn-hover-bg: var(--accent);
@@ -109,40 +126,47 @@ body::before {
     --bs-btn-active-color: var(--accent-ink);
     --bs-btn-active-bg: var(--accent);
     --bs-btn-active-border-color: var(--accent);
-    --bs-btn-focus-shadow-rgb: 217, 166, 111;
+    --bs-btn-focus-shadow-rgb: 54, 80, 106;
 }
 
 .btn-outline-secondary {
-    --bs-btn-color: #c4cad0;
-    --bs-btn-border-color: #8f979e;
-    --bs-btn-hover-color: #0e0d0c;
-    --bs-btn-hover-bg: #c4cad0;
-    --bs-btn-hover-border-color: #c4cad0;
-    --bs-btn-active-color: #0e0d0c;
-    --bs-btn-active-bg: #c4cad0;
-    --bs-btn-active-border-color: #c4cad0;
+    --bs-btn-color: #3a424b;
+    --bs-btn-bg: rgba(255, 255, 255, 0.75);
+    --bs-btn-border-color: #6b7580;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #4a535d;
+    --bs-btn-hover-border-color: #4a535d;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #4a535d;
+    --bs-btn-active-border-color: #4a535d;
 }
 
 .btn-outline-danger {
-    --bs-btn-color: #ff8a93;
-    --bs-btn-border-color: #ff8a93;
-    --bs-btn-hover-color: #1d0a0c;
-    --bs-btn-hover-bg: #ff8a93;
-    --bs-btn-hover-border-color: #ff8a93;
-    --bs-btn-active-color: #1d0a0c;
-    --bs-btn-active-bg: #ff8a93;
-    --bs-btn-active-border-color: #ff8a93;
+    --bs-btn-color: #b02a37;
+    --bs-btn-bg: rgba(255, 255, 255, 0.75);
+    --bs-btn-border-color: #b02a37;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #b02a37;
+    --bs-btn-hover-border-color: #b02a37;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #b02a37;
+    --bs-btn-active-border-color: #b02a37;
+}
+
+/* Sign out button sits on the dark navbar */
+.navbar .btn {
+    box-shadow: none;
 }
 
 .text-bg-success {
-    color: var(--ok-ink) !important;
-    background-color: var(--ok) !important;
+    color: #fff !important;
+    background-color: #17663f !important;
 }
 
 .pagination {
     --bs-pagination-color: var(--accent);
     --bs-pagination-bg: var(--surface);
-    --bs-pagination-border-color: rgba(255, 255, 255, 0.16);
+    --bs-pagination-border-color: var(--line);
     --bs-pagination-hover-color: var(--accent-ink);
     --bs-pagination-hover-bg: var(--accent-hover);
     --bs-pagination-hover-border-color: var(--accent-hover);
@@ -151,9 +175,9 @@ body::before {
     --bs-pagination-active-color: var(--accent-ink);
     --bs-pagination-active-bg: var(--accent);
     --bs-pagination-active-border-color: var(--accent);
-    --bs-pagination-disabled-color: rgba(222, 226, 230, 0.55);
-    --bs-pagination-disabled-bg: var(--surface);
-    --bs-pagination-disabled-border-color: rgba(255, 255, 255, 0.12);
+    --bs-pagination-disabled-color: #5b646e;
+    --bs-pagination-disabled-bg: rgba(255, 255, 255, 0.7);
+    --bs-pagination-disabled-border-color: var(--line);
 }
 
 /* Proof photo on the staff desk */
@@ -161,14 +185,14 @@ body::before {
     max-height: 220px;
     max-width: 100%;
     object-fit: contain;
-    background-color: rgba(8, 8, 7, 0.72);
+    background-color: #fff;
 }
 
-/* Info boxes use the same dark panel as cards */
+/* Info boxes use the same panel as cards */
 .alert-light {
     --bs-alert-color: var(--bs-body-color);
     --bs-alert-bg: var(--surface);
-    --bs-alert-border-color: var(--bs-border-color);
+    --bs-alert-border-color: var(--line);
 }
 
 /* Home page poster: the box is as wide as the picture, so the picture fills it edge to edge. */
@@ -180,4 +204,9 @@ body::before {
     display: block;
     width: 100%;
     height: auto;
+}
+
+/* Small centered message panels (page not found, database error) */
+.narrow-panel {
+    max-width: 520px;
 }
