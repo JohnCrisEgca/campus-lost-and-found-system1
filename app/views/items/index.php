@@ -1,7 +1,7 @@
-<!-- Welcome banner: the poster fills its box edge to edge. The heading is only for screen readers; the menu above has the links. -->
+<!-- Welcome banner: the logo fills its box edge to edge. The heading is only for screen readers; the menu above has the links. -->
 <section class="hero-card surface border rounded-3 overflow-hidden mx-auto mb-4 text-center">
     <h1 class="visually-hidden">Campus Lost and Found</h1>
-    <img class="hero-poster" src="assets/img/lost-and-found.jpg" width="350" height="255" alt="Lost and Found">
+    <img class="hero-poster" src="assets/img/lost-and-found-logo.jpg" width="572" height="330" alt="The Lost &amp; Found">
     <p class="text-secondary px-3 py-3 mb-0">Lost or found something on campus? Report it here so it can get back to its owner.</p>
 </section>
 
