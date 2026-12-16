@@ -170,3 +170,11 @@ body::before {
     --bs-alert-bg: var(--surface);
     --bs-alert-border-color: var(--bs-border-color);
 }
+
+/* Poster picture on the home page: never wider than its box */
+.hero-poster {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
