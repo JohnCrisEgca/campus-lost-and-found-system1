@@ -115,6 +115,16 @@ function csrfField(): string
     return '<input type="hidden" name="csrf_token" value="' . e(csrfToken()) . '">';
 }
 
+/** A file bigger than the server limit arrives as an empty form. Say so instead of "session expired". */
+function rejectOversizedUpload(): void
+{
+    if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        flash('That file is too large. Choose a photo up to 5 MB.', 'error');
+        $id = toId(queryString('id'));
+        redirect(queryString('action') === 'claim' && $id ? 'index.php?action=claim&id=' . $id : 'index.php');
+    }
+}
+
 function verifyCsrf(): void
 {
     if (!hash_equals(csrfToken(), postString('csrf_token'))) {

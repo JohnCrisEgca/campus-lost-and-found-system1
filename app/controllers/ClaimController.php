@@ -23,18 +23,56 @@ final class ClaimController
             'contact_info' => trim(postString('contact_info')),
             'verification_notes' => trim(postString('verification_notes')),
         ];
+        $file = $_FILES['proof_image'] ?? null;
         $errors = $this->validate($claim);
+        if ($photoError = proofUploadError($file)) {
+            $errors[] = $photoError;
+        }
         if ($errors) {
             render('claims/create', ['item' => $item, 'errors' => $errors, 'old' => $claim]);
             return;
         }
 
-        if ($this->claims->create((int) $item['id'], $claim)) {
+        try {
+            $claim['proof_image'] = saveProofImage($file);
+        } catch (RuntimeException $exception) {
+            error_log('Proof photo error: ' . $exception->getMessage());
+            $errors[] = 'The photo could not be saved. Please try again.';
+            render('claims/create', ['item' => $item, 'errors' => $errors, 'old' => $claim]);
+            return;
+        }
+
+        try {
+            $saved = $this->claims->create((int) $item['id'], $claim);
+        } catch (Throwable $exception) {
+            deleteProofImage($claim['proof_image']); // do not keep a photo without a claim
+            throw $exception;
+        }
+
+        if ($saved) {
             flash('Your request was sent to campus staff for review.');
         } else {
+            deleteProofImage($claim['proof_image']);
             flash('This item has already been claimed.', 'error');
         }
         redirect('index.php');
+    }
+
+    /** Show one proof photo. Only signed-in staff can open it. */
+    public function proof(): void
+    {
+        requireStaff();
+        $id = toId(queryString('id'));
+        $claim = $id ? $this->claims->find($id) : null;
+        $path = proofPath($claim['proof_image'] ?? null);
+        if ($path === null) {
+            showNotFound();
+            return;
+        }
+        header('Content-Type: ' . PROOF_MIME[pathinfo($path, PATHINFO_EXTENSION)]);
+        header('Content-Length: ' . filesize($path));
+        header('Cache-Control: private, no-store');
+        readfile($path);
     }
 
     /** Staff approves or declines a claim. */

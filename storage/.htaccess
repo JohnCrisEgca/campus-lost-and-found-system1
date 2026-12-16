@@ -1,0 +1,2 @@
+# Apache only. Photos are shown through index.php?action=proof, for signed-in staff.
+Require all denied

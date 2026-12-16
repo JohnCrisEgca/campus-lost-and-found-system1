@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS claims (
     claimant_name VARCHAR(120) NOT NULL,
     contact_info VARCHAR(100) NOT NULL,
     verification_notes TEXT NOT NULL,
+    proof_image VARCHAR(80) NULL,
     claim_status ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
     date_claimed DATE NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

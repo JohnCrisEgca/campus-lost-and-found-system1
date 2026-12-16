@@ -155,3 +155,18 @@ body::before {
     --bs-pagination-disabled-bg: var(--surface);
     --bs-pagination-disabled-border-color: rgba(255, 255, 255, 0.12);
 }
+
+/* Proof photo on the staff desk */
+.proof-thumb {
+    max-height: 220px;
+    max-width: 100%;
+    object-fit: contain;
+    background-color: rgba(8, 8, 7, 0.72);
+}
+
+/* Info boxes use the same dark panel as cards */
+.alert-light {
+    --bs-alert-color: var(--bs-body-color);
+    --bs-alert-bg: var(--surface);
+    --bs-alert-border-color: var(--bs-border-color);
+}

@@ -22,8 +22,8 @@ final class ClaimModel
             }
 
             $statement = $this->db->prepare(
-                'INSERT INTO claims (item_id, claimant_name, contact_info, verification_notes)
-                 VALUES (:item_id, :claimant_name, :contact_info, :verification_notes)'
+                'INSERT INTO claims (item_id, claimant_name, contact_info, verification_notes, proof_image)
+                 VALUES (:item_id, :claimant_name, :contact_info, :verification_notes, :proof_image)'
             );
             $statement->execute($claim + ['item_id' => $itemId]);
             $this->db->commit();
@@ -34,6 +34,23 @@ final class ClaimModel
             }
             throw $exception;
         }
+    }
+
+    public function find(int $id): ?array
+    {
+        $statement = $this->db->prepare('SELECT * FROM claims WHERE id = :id');
+        $statement->execute(['id' => $id]);
+        return $statement->fetch() ?: null;
+    }
+
+    /** File names of the proof photos that belong to one item's claims. */
+    public function proofFilesForItem(int $itemId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT proof_image FROM claims WHERE item_id = :id AND proof_image IS NOT NULL'
+        );
+        $statement->execute(['id' => $itemId]);
+        return $statement->fetchAll(PDO::FETCH_COLUMN);
     }
 
     /** Claims still waiting for a staff decision, oldest first. */

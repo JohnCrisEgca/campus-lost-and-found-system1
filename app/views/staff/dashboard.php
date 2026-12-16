@@ -25,6 +25,15 @@
                         <dt class="col-4">Sent</dt>
                         <dd class="col-8"><?= e(formatDate($claim['created_at'])) ?></dd>
                     </dl>
+                    <?php if (!empty($claim['proof_image'])): ?>
+                        <a class="d-inline-block mt-3" href="index.php?action=proof&amp;id=<?= e($claim['id']) ?>" target="_blank" rel="noopener">
+                            <img class="proof-thumb img-thumbnail" src="index.php?action=proof&amp;id=<?= e($claim['id']) ?>"
+                                 alt="Proof photo from <?= e($claim['claimant_name']) ?>">
+                        </a>
+                        <div class="form-text">Click the photo to open it full size.</div>
+                    <?php else: ?>
+                        <p class="small text-secondary mt-3 mb-0">No proof photo (this request was sent before photos were required).</p>
+                    <?php endif; ?>
                 </div>
                 <div class="card-footer bg-transparent d-flex gap-2">
                     <form method="post" action="index.php?action=staff-review"
@@ -59,7 +68,12 @@
                     <?php foreach ($history as $record): ?>
                         <tr>
                             <td><?= e($record['item_name']) ?></td>
-                            <td><?= e($record['claimant_name']) ?></td>
+                            <td>
+                                <?= e($record['claimant_name']) ?>
+                                <?php if (!empty($record['proof_image'])): ?>
+                                    <a class="small d-block" href="index.php?action=proof&amp;id=<?= e($record['id']) ?>" target="_blank" rel="noopener">View photo</a>
+                                <?php endif; ?>
+                            </td>
                             <td class="d-none d-md-table-cell"><?= e($record['contact_info']) ?></td>
                             <td><span class="badge <?= $record['claim_status'] === 'Approved' ? 'text-bg-success' : 'text-bg-danger' ?>"><?= e($record['claim_status']) ?></span></td>
                             <td class="d-none d-md-table-cell"><?= $record['date_claimed'] ? e(formatDate($record['date_claimed'])) : '-' ?></td>

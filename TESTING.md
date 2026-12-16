@@ -21,3 +21,9 @@ Run these on your own computer (XAMPP) and write **Pass** or **Fail** in the las
 | 15 | Delete a report | Staff desk, "Delete", confirm | Item is removed from the list | |
 | 16 | Page not found | Open `index.php?action=view&id=99999` | "Page not found" message | |
 | 17 | Phone screen | In Chrome press F12, then Ctrl+Shift+M | Layout fits the screen and the menu button works | |
+| 18 | Proof photo is required | Open "Claim item", fill in the text fields, leave the photo empty, send | The browser asks for a photo; the request is not sent | |
+| 19 | Claim with a photo | Choose a JPG or PNG photo, send | Success message; the photo appears in Staff desk next to the request | |
+| 20 | Wrong file type | Choose a `.txt` file, or a text file renamed to `.jpg`, send | "The proof must be a JPG, PNG or WebP photo."; nothing is saved | |
+| 21 | Photo too large | Choose a photo bigger than 5 MB, send | "The photo is too large. Choose one up to 5 MB."; nothing is saved | |
+| 22 | Photo is staff only | Sign out, open a photo link such as `index.php?action=proof&id=1` | Sent to the staff login page; the photo is not shown | |
+| 23 | Photo removed with the report | Delete a report that has a claim with a photo | The report and its claims are removed | |

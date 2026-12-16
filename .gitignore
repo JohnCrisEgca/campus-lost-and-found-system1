@@ -6,3 +6,5 @@ node_modules/
 .idea/
 .vscode/
 config/local.php
+storage/proofs/*
+!storage/proofs/.gitkeep

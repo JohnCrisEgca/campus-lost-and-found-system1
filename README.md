@@ -23,8 +23,8 @@ Bootstrap is saved inside `assets/bootstrap`, so the design works without intern
 - Report a lost or found item
 - Search, filter and browse reports with page numbers
 - View item details
-- Claim a found item, or tell staff you found a lost one
-- Staff login, approve or decline claims, edit and delete reports
+- Claim a found item, or tell staff you found a lost one, with a required proof photo (JPG, PNG or WebP, up to 5 MB)
+- Staff login, check the proof photo, approve or decline claims, edit and delete reports
 - Works on computers and phones
 
 ## CRUD operations
@@ -45,6 +45,8 @@ app/models/            Model: database queries (ItemModel, ClaimModel)
 app/views/             View: HTML pages with Bootstrap
 app/controllers/       Controller: handles requests (Item, Claim, Staff)
 app/core/helpers.php   Small shared functions
+app/core/uploads.php   Proof photo checks: type, size, saving and deleting
+storage/proofs/        Saved proof photos (not uploaded to GitHub)
 assets/                CSS, JavaScript and Bootstrap
 database/              SQL files
 ```
@@ -65,6 +67,8 @@ database/              SQL files
 7. Paste the result into `STAFF_PASSWORD_HASH` in `config/local.php`. Keep the single quotes.
 8. Open `http://localhost/campus-lost-and-found-system1/` (use your folder name if it is different).
 
+**Already imported the database before the proof photo feature?** Import `database/add_proof_image.sql` once. It adds the `proof_image` column to `claims` and keeps your data. New installs do not need it.
+
 The default database settings match XAMPP: host `127.0.0.1`, user `root`, empty password.
 
 ## Security and error handling
@@ -73,6 +77,7 @@ The default database settings match XAMPP: host `127.0.0.1`, user `root`, empty 
 - Escaped output against XSS
 - CSRF token on every form
 - Hashed staff password
+- Proof photos are checked by their real file contents, saved with random names, and shown only to signed-in staff
 - Server-side checking of all inputs, with clear error messages
 - Friendly pages for "not found" and database problems
 

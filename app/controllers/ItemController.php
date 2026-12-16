@@ -6,7 +6,7 @@ final class ItemController
 {
     private const PER_PAGE = 9;
 
-    public function __construct(private ItemModel $items)
+    public function __construct(private ItemModel $items, private ClaimModel $claims)
     {
     }
 
@@ -104,7 +104,9 @@ final class ItemController
     {
         requireStaff();
         $id = toId(postString('id'));
+        $photos = $id ? $this->claims->proofFilesForItem($id) : [];
         if ($id && $this->items->delete($id)) {
+            array_map('deleteProofImage', $photos); // the claims are deleted with the item
             flash('The report has been deleted.');
         } else {
             flash('That report could not be found.', 'error');

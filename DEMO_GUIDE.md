@@ -3,7 +3,8 @@
 ## Bago mag-report
 
 - [ ] Naka-start ang Apache at MySQL sa XAMPP
-- [ ] Na-import ang `lost_and_found.sql` at `sample_data.sql`
+- [ ] Na-import ang `lost_and_found.sql` at `sample_data.sql` (kung luma ang database mo, i-import din ang `add_proof_image.sql` nang isang beses)
+- [ ] May dalawang JPG o PNG na larawan na handang i-upload sa demo
 - [ ] May `config/local.php` na at nasubukan mo na ang staff login
 - [ ] Na-practice nang buo kahit isang beses
 
@@ -14,8 +15,8 @@ Para ibalik sa umpisa ang data: sa phpMyAdmin, i-Drop ang `campus_lost_found`, t
 1. **Home page:** ipakita ang search, filter at page numbers.
 2. **Create:** mag-report ng item.
 3. **Read:** pindutin ang "View details".
-4. **Claim:** mag-send ng claim request.
-5. **Staff login**, tapos **Approve** ang claim.
+4. **Claim:** mag-send ng claim request. Kailangan ng proof photo; ipakita rin na hindi tinatanggap ang maling file (halimbawa `.txt`).
+5. **Staff login**, tingnan ang proof photo sa staff desk, tapos **Approve** ang claim.
 6. **Update:** i-edit ang isang report.
 7. **Delete:** burahin ang isang report.
 8. **Responsive:** F12, tapos Ctrl+Shift+M para sa itsura sa phone.

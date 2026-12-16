@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/app/core/helpers.php';
+require_once __DIR__ . '/app/core/uploads.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/app/models/ItemModel.php';
 require_once __DIR__ . '/app/models/ClaimModel.php';
@@ -38,7 +39,7 @@ try {
     $itemModel = new ItemModel($db);
     $claimModel = new ClaimModel($db);
 
-    $items = new ItemController($itemModel);
+    $items = new ItemController($itemModel, $claimModel);
     $claims = new ClaimController($itemModel, $claimModel);
     $staff = new StaffController($itemModel, $claimModel);
 
@@ -57,6 +58,7 @@ try {
         'GET claim'         => [$claims, 'create'],
         'POST claim'        => [$claims, 'store'],
         'POST staff-review' => [$claims, 'review'],
+        'GET proof'         => [$claims, 'proof'],   // staff only
 
         // Staff
         'GET staff-login'   => [$staff, 'loginForm'],
@@ -69,6 +71,7 @@ try {
     $action = queryString('action') ?: 'home';
 
     if ($method === 'POST') {
+        rejectOversizedUpload();
         verifyCsrf(); // every form must send the secret token
     }
 
