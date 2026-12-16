@@ -38,7 +38,7 @@ final class ItemModel
         // $limit and $offset are integers, so they are safe to place in the SQL.
         $statement = $this->db->prepare(
             "SELECT * FROM items {$where}
-             ORDER BY (status = 'Open') DESC, date_reported DESC, id DESC
+             ORDER BY date_reported DESC, id DESC
              LIMIT {$limit} OFFSET {$offset}"
         );
         $statement->execute($params);
@@ -111,7 +111,8 @@ final class ItemModel
     /** Builds the WHERE part of the search. User text is always sent as a parameter. */
     private function filterSql(array $filters): array
     {
-        $sql = 'WHERE 1 = 1';
+        // The public board only lists open reports. Claimed items leave the board.
+        $sql = "WHERE status = 'Open'";
         $params = [];
 
         if ($filters['q'] !== '') {
@@ -125,10 +126,6 @@ final class ItemModel
         if (in_array($filters['category'], self::CATEGORIES, true)) {
             $sql .= ' AND category = :category';
             $params['category'] = $filters['category'];
-        }
-        if (in_array($filters['status'], ['Open', 'Claimed'], true)) {
-            $sql .= ' AND status = :status';
-            $params['status'] = $filters['status'];
         }
 
         return [$sql, $params];

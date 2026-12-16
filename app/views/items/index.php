@@ -21,11 +21,11 @@
 
 <!-- Search and filters -->
 <form class="row g-2 mb-4" id="items" method="get" action="index.php#items">
-    <div class="col-12 col-lg-4">
+    <div class="col-12 col-lg-6">
         <input class="form-control" type="search" name="q" value="<?= e($filters['q']) ?>"
                placeholder="Search item or place" aria-label="Search item or place">
     </div>
-    <div class="col-12 col-sm-4 col-lg-2">
+    <div class="col-12 col-sm-6 col-lg-2">
         <select class="form-select" name="type" aria-label="Report type">
             <option value="">Lost and found</option>
             <?php foreach (['Lost', 'Found'] as $option): ?>
@@ -33,19 +33,11 @@
             <?php endforeach; ?>
         </select>
     </div>
-    <div class="col-12 col-sm-4 col-lg-2">
+    <div class="col-12 col-sm-6 col-lg-2">
         <select class="form-select" name="category" aria-label="Category">
             <option value="">All categories</option>
             <?php foreach ($categories as $option): ?>
                 <option value="<?= e($option) ?>" <?= $filters['category'] === $option ? 'selected' : '' ?>><?= e($option) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="col-12 col-sm-4 col-lg-2">
-        <select class="form-select" name="status" aria-label="Status">
-            <option value="">Any status</option>
-            <?php foreach (['Open', 'Claimed'] as $option): ?>
-                <option value="<?= e($option) ?>" <?= $filters['status'] === $option ? 'selected' : '' ?>><?= e($option) ?></option>
             <?php endforeach; ?>
         </select>
     </div>

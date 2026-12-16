@@ -17,7 +17,6 @@ final class ItemController
             'q' => trim(queryString('q')),
             'type' => queryString('type'),
             'category' => queryString('category'),
-            'status' => queryString('status'),
         ];
         $total = $this->items->count($filters);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
