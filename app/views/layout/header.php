@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <title><?= isset($pageTitle) ? e($pageTitle) . ' | ' : '' ?>Campus Found</title>
+    <title><?= isset($pageTitle) ? e($pageTitle) . ' | ' : '' ?>Campus Lost &amp; Found</title>
     <link rel="stylesheet" href="assets/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -12,7 +12,7 @@
 
 <nav class="navbar navbar-expand-md navbar-dark bg-brand">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="index.php">Campus Found</a>
+        <a class="navbar-brand fw-bold" href="index.php">Campus Lost &amp; Found</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                 aria-controls="mainNav" aria-expanded="false" aria-label="Open menu">
             <span class="navbar-toggler-icon"></span>
