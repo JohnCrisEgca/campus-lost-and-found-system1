@@ -2,18 +2,21 @@
    the green accent color and the background picture. */
 
 :root {
-    --brand: #235c42;          /* navbar green */
-    --accent: #8fc1a9;         /* buttons, links and numbers on dark surfaces */
-    --accent-hover: #a9d3bf;
-    --accent-ink: #0d1f17;     /* dark text on top of the accent color */
+    --brand: #3a2819;          /* navbar: dark bronze */
+    --accent: #d9a66f;         /* bronze: buttons, links and numbers on dark surfaces */
+    --accent-hover: #ebc293;
+    --accent-ink: #1f1408;     /* dark text on top of the accent color */
+    --accent-rgb: 217, 166, 111;
+    --ok: #8fc1a9;             /* green stays for success statuses (Found, Approved) */
+    --ok-ink: #0d1f17;
     --surface: rgba(14, 13, 12, 0.86);
 }
 
 [data-bs-theme="dark"] {
     --bs-body-bg: #0e0d0c;     /* shown only while the picture loads */
     --bs-body-bg-rgb: 14, 13, 12;
-    --bs-link-color-rgb: 143, 193, 169;
-    --bs-link-hover-color-rgb: 169, 211, 191;
+    --bs-link-color-rgb: 217, 166, 111;
+    --bs-link-hover-color-rgb: 235, 194, 147;
     --bs-border-color: rgba(255, 255, 255, 0.16);
 }
 
@@ -81,7 +84,7 @@ body::before {
 .form-select:focus {
     background-color: rgba(8, 8, 7, 0.88);
     border-color: var(--accent);
-    box-shadow: 0 0 0 0.25rem rgba(143, 193, 169, 0.25);
+    box-shadow: 0 0 0 0.25rem rgba(var(--accent-rgb), 0.3);
 }
 
 .btn-success {
@@ -94,7 +97,7 @@ body::before {
     --bs-btn-active-color: var(--accent-ink);
     --bs-btn-active-bg: var(--accent-hover);
     --bs-btn-active-border-color: var(--accent-hover);
-    --bs-btn-focus-shadow-rgb: 143, 193, 169;
+    --bs-btn-focus-shadow-rgb: 217, 166, 111;
 }
 
 .btn-outline-success {
@@ -106,7 +109,7 @@ body::before {
     --bs-btn-active-color: var(--accent-ink);
     --bs-btn-active-bg: var(--accent);
     --bs-btn-active-border-color: var(--accent);
-    --bs-btn-focus-shadow-rgb: 143, 193, 169;
+    --bs-btn-focus-shadow-rgb: 217, 166, 111;
 }
 
 .btn-outline-secondary {
@@ -132,8 +135,8 @@ body::before {
 }
 
 .text-bg-success {
-    color: var(--accent-ink) !important;
-    background-color: var(--accent) !important;
+    color: var(--ok-ink) !important;
+    background-color: var(--ok) !important;
 }
 
 .pagination {
