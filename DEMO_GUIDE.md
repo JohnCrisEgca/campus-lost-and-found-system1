@@ -3,8 +3,8 @@
 ## Bago mag-report
 
 - [ ] Naka-start ang Apache at MySQL sa XAMPP
-- [ ] Na-import ang `lost_and_found.sql` at `sample_data.sql` (kung luma ang database mo, i-import din ang `add_proof_image.sql` nang isang beses)
-- [ ] May dalawang JPG o PNG na larawan na handang i-upload sa demo
+- [ ] Na-import ang `lost_and_found.sql` at `sample_data.sql` (kung luma ang database mo, i-import din nang isang beses ang `add_proof_image.sql` at `add_item_photo_and_reporter_contact.sql`)
+- [ ] May handang JPG, PNG o WebP na larawan para sa item photo at claim proof photo, plus isang `.txt` file para sa pag-test ng maling file type
 - [ ] May `config/local.php` na at nasubukan mo na ang staff login
 - [ ] Na-practice nang buo kahit isang beses
 
@@ -12,21 +12,21 @@ Para ibalik sa umpisa ang data: sa phpMyAdmin, i-Drop ang `campus_lost_found`, t
 
 ## Daloy ng demo (mga 5 minuto)
 
-1. **Home page:** ipakita ang search, filter at page numbers.
-2. **Create:** mag-report ng item.
-3. **Read:** pindutin ang "View details".
+1. **Home page:** ipakita ang summary numbers, search, filter at page numbers.
+2. **Create:** mag-report ng item na may **reporter contact** at optional na **item photo**.
+3. **Read:** pindutin ang "View details" at ipakita ang item photo at detalye (hindi nakikita ang reporter contact sa public pages).
 4. **Claim:** mag-send ng claim request. Kailangan ng proof photo; ipakita rin na hindi tinatanggap ang maling file (halimbawa `.txt`).
-5. **Staff login**, tingnan ang proof photo sa staff desk, tapos **Approve** ang claim.
-6. **Update:** i-edit ang isang report.
-7. **Delete:** burahin ang isang report.
+5. **Staff login:** ipakita ang **staff statistics** (pending claims, items found this month, top category), **reporter contact** sa listahan ng reports, at tingnan ang proof photo sa staff desk bago i-**Approve** ang claim.
+6. **Update:** i-edit ang isang **open** na report (lagyan o palitan ang details, reporter contact, o item photo).
+7. **Delete:** burahin ang isang **open** na report (kasamang mabubura ang claim requests at uploaded photos nito).
 8. **Responsive:** F12, tapos Ctrl+Shift+M para sa itsura sa phone.
 
 ## Hatian ng report (2 miyembro)
 
 | Miyembro | Paksa | Files na ipapakita |
 |----------|-------|--------------------|
-| John Cris G. Egca | Introduction: problema at layunin, home page, MVC at routes, CRUD demo (hakbang 1 hanggang 3, 6 at 7) | `app/views/items/index.php`, `index.php`, `app/controllers/ItemController.php`, `app/models/ItemModel.php` |
-| Ryan M. Balinas | Database at connection, claim at staff, security at testing (hakbang 4, 5 at 8) | `config/database.php`, `database/lost_and_found.sql`, `app/models/ClaimModel.php`, `TESTING.md` |
+| John Cris G. Egca | Introduction: problema at layunin, home page, MVC at routes, item photos at CRUD demo (hakbang 1 hanggang 3, 6 at 7) | `app/views/items/index.php`, `index.php`, `app/controllers/ItemController.php`, `app/models/ItemModel.php`, `app/core/uploads.php` |
+| Ryan M. Balinas | Database at connection, claim at staff desk (statistics, reporter contact privacy, proof photos), security at testing (hakbang 4, 5 at 8) | `config/database.php`, `database/lost_and_found.sql`, `app/controllers/StaffController.php`, `app/models/ClaimModel.php`, `app/views/staff/dashboard.php`, `TESTING.md` |
 
 Magpalitan ayon sa numero ng hakbang sa daloy ng demo sa itaas. Dapat kayang ipaliwanag ng dalawa ang buong system, dahil puwedeng magtanong ang titser sa alinman sa inyo.
 
@@ -69,3 +69,12 @@ Naka-hash (`password_hash`), at chine-check gamit ang `password_verify`.
 
 **Bakit may transaction sa pag-approve?**
 Tatlong pagbabago ang sabay: approve ang isang claim, decline ang iba, at gawing Claimed ang item. Kapag may pumalya, walang magbabago.
+
+**Bakit sa `storage/` at hindi sa `assets/` naka-save ang uploaded photos?**
+May `.htaccess` protection ang `storage/` para hindi puwedeng buksan nang direkta. Ang proof photos ay siniserve lang sa naka-login na staff (`action=proof`), at ang item photos ay dumadaan sa `action=item-photo`.
+
+**Saan nakikita ang contact info ng nag-report?**
+Sa Staff desk lang (`All item reports`). Hindi ito kasama sa public queries (`ItemModel::search` at `ItemModel::findPublic`) para protektado ang privacy ng nag-report.
+
+**Bakit walang `users` table sa database?**
+Hindi kailangan ng student account para mag-report o mag-claim ng gamit. Staff-only desk lang ang may login, at naka-hash ang staff password sa `config/local.php`.

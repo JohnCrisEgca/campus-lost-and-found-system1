@@ -47,7 +47,7 @@ app/models/            Model: database queries (ItemModel, ClaimModel)
 app/views/             View: HTML pages with Bootstrap
 app/controllers/       Controller: handles requests (Item, Claim, Staff)
 app/core/helpers.php   Small shared functions
-app/core/uploads.php   Proof photo checks: type, size, saving and deleting
+app/core/uploads.php   Item and proof photo checks: type, size, saving and deleting
 storage/proofs/        Saved proof photos (not uploaded to GitHub)
 storage/items/         Saved item photos (not uploaded to GitHub)
 assets/                CSS, JavaScript and Bootstrap
