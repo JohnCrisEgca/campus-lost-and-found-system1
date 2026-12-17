@@ -25,8 +25,8 @@ Para ibalik sa umpisa ang data: sa phpMyAdmin, i-Drop ang `campus_lost_found`, t
 
 | Miyembro | Paksa | Files na ipapakita |
 |----------|-------|--------------------|
-| John Cris G. Egca | Introduction: problema at layunin, home page, MVC at routes, item photos at CRUD demo (hakbang 1 hanggang 3, 6 at 7) | `app/views/items/index.php`, `index.php`, `app/controllers/ItemController.php`, `app/models/ItemModel.php`, `app/core/uploads.php` |
-| Ryan M. Balinas | Database at connection, claim at staff desk (statistics, reporter contact privacy, proof photos), security at testing (hakbang 4, 5 at 8) | `config/database.php`, `database/lost_and_found.sql`, `app/controllers/StaffController.php`, `app/models/ClaimModel.php`, `app/views/staff/dashboard.php`, `TESTING.md` |
+| John Cris G. Egca | Introduction: problema at layunin, database at connection, claim at staff desk (statistics, reporter contact privacy, proof photos), security at testing (hakbang 4, 5 at 8) | `config/database.php`, `database/lost_and_found.sql`, `app/controllers/StaffController.php`, `app/models/ClaimModel.php`, `app/views/staff/dashboard.php`, `TESTING.md` |
+| Ryan M. Balinas | Home page, MVC at routes, item photos at CRUD demo (hakbang 1 hanggang 3, 6 at 7) | `app/views/items/index.php`, `index.php`, `app/controllers/ItemController.php`, `app/models/ItemModel.php`, `app/core/uploads.php` |
 
 Magpalitan ayon sa numero ng hakbang sa daloy ng demo sa itaas. Dapat kayang ipaliwanag ng dalawa ang buong system, dahil puwedeng magtanong ang titser sa alinman sa inyo.
 
