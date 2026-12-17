@@ -1,2 +1,2 @@
-# Apache only. Photos are shown through index.php?action=proof, for signed-in staff.
+# Apache only. Stored photos are served through controlled application routes.
 Require all denied

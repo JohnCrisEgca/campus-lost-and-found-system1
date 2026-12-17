@@ -16,7 +16,7 @@ $backUrl = $id ? 'index.php?action=staff' : 'index.php';
             </div>
         <?php endif; ?>
 
-        <form class="card card-body" method="post" action="index.php?action=<?= $id ? 'update-item' : 'report' ?>">
+        <form class="card card-body" method="post" enctype="multipart/form-data" action="index.php?action=<?= $id ? 'update-item' : 'report' ?>">
             <?= csrfField() ?>
             <?php if ($id): ?>
                 <input type="hidden" name="id" value="<?= e($id) ?>">
@@ -59,6 +59,29 @@ $backUrl = $id ? 'index.php?action=staff' : 'index.php';
                     <label class="form-label" for="description">Description (optional)</label>
                     <textarea class="form-control" id="description" name="description" rows="4" maxlength="3000"
                               placeholder="Color, brand or other details"><?= e($old['description'] ?? '') ?></textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="reporter_contact">Your email or phone number</label>
+                    <input class="form-control" id="reporter_contact" name="reporter_contact" maxlength="100" required
+                           autocomplete="email" placeholder="How campus staff can contact you"
+                           value="<?= e($old['reporter_contact'] ?? '') ?>">
+                    <div class="form-text">Your contact information is private and visible to campus staff only.</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="item_photo">Photo of the item (optional)</label>
+                    <input class="form-control" id="item_photo" name="item_photo" type="file"
+                           accept="image/jpeg,image/png,image/webp">
+                    <div class="form-text">JPG, PNG or WebP, up to 5 MB.</div>
+                    <?php if ($id && !empty($old['item_photo'])): ?>
+                        <div class="mt-2">
+                            <img class="item-photo-preview rounded border" src="index.php?action=item-photo&amp;id=<?= e($id) ?>"
+                                 alt="Current photo of <?= e($old['item_name'] ?? 'reported item') ?>">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" id="remove_item_photo" name="remove_item_photo" type="checkbox" value="1">
+                                <label class="form-check-label" for="remove_item_photo">Remove current photo</label>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <div class="col-12 d-flex gap-2">
                     <button class="btn btn-success" type="submit"><?= $id ? 'Save changes' : 'Post report' ?></button>

@@ -65,6 +65,13 @@ final class ClaimModel
         )->fetchAll();
     }
 
+    public function pendingCount(): int
+    {
+        return (int) $this->db->query(
+            "SELECT COUNT(*) FROM claims WHERE claim_status = 'Pending'"
+        )->fetchColumn();
+    }
+
     /** The latest 20 claims that were already approved or declined. */
     public function history(): array
     {

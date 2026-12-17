@@ -4,6 +4,10 @@
         <a class="d-inline-block mb-3" href="index.php#items">&larr; Back to items</a>
 
         <div class="card">
+            <?php if (!empty($item['item_photo'])): ?>
+                <img class="item-photo-detail card-img-top" src="index.php?action=item-photo&amp;id=<?= e($item['id']) ?>"
+                     alt="Photo of <?= e($item['item_name']) ?>">
+            <?php endif; ?>
             <div class="card-body p-4">
                 <span class="badge <?= $item['report_type'] === 'Found' ? 'text-bg-success' : 'text-bg-warning' ?>"><?= e($item['report_type']) ?></span>
                 <h1 class="h3 mt-2 mb-3"><?= e($item['item_name']) ?></h1>

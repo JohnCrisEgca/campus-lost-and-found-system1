@@ -48,6 +48,7 @@ try {
         // Items (Create, Read, Update, Delete)
         'GET home'          => [$items, 'index'],
         'GET view'          => [$items, 'show'],
+        'GET item-photo'    => [$items, 'photo'],
         'GET create'        => [$items, 'create'],
         'POST report'       => [$items, 'store'],
         'GET edit'          => [$items, 'edit'],

@@ -8,3 +8,5 @@ node_modules/
 config/local.php
 storage/proofs/*
 !storage/proofs/.gitkeep
+storage/items/*
+!storage/items/.gitkeep

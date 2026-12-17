@@ -96,7 +96,7 @@ final class ClaimController
     private function openItem(): array
     {
         $id = toId(queryString('id'));
-        $item = $id ? $this->items->find($id) : null;
+        $item = $id ? $this->items->findPublic($id) : null;
         if (!$item || $item['status'] !== 'Open') {
             flash('That item is no longer available to claim.', 'error');
             redirect('index.php');

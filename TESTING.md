@@ -27,3 +27,7 @@ Run these on your own computer (XAMPP) and write **Pass** or **Fail** in the las
 | 21 | Photo too large | Choose a photo bigger than 5 MB, send | "The photo is too large. Choose one up to 5 MB."; nothing is saved | |
 | 22 | Photo is staff only | Sign out, open a photo link such as `index.php?action=proof&id=1` | Sent to the staff login page; the photo is not shown | |
 | 23 | Photo removed with the report | Delete a report that has a claim with a photo | The report and its claims are removed | |
+| 24 | Item photo | Create a report with a valid JPG, PNG or WebP item photo | The report card and details show the uploaded item photo | |
+| 25 | Invalid item photo | Upload a text file renamed with a `.jpg` extension | The form rejects it and does not create an item or save a photo | |
+| 26 | Reporter contact privacy | Create a report, view its public card and details, then open the staff desk | Contact is visible to signed-in staff only, not public pages | |
+| 27 | Staff statistics | Open Staff desk with pending claims and current-month found reports | Pending count, this month's found count, and most common category are accurate | |

@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS items (
     location_text VARCHAR(150) NOT NULL,
     date_reported DATE NOT NULL,
     description TEXT NOT NULL,
+    item_photo VARCHAR(80) NULL,
+    reporter_contact VARCHAR(100) NOT NULL DEFAULT '',
     status ENUM('Open', 'Claimed') NOT NULL DEFAULT 'Open',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_items_status_date (status, date_reported),

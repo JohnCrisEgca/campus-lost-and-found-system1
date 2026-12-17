@@ -47,6 +47,9 @@ final class StaffController
             'claims' => $this->claims->pending(),
             'history' => $this->claims->history(),
             'items' => $this->items->unclaimed(),
+            'stats' => $this->items->staffStats() + [
+                'pending_claims' => $this->claims->pendingCount(),
+            ],
         ]);
     }
 }

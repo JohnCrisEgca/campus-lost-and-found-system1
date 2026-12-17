@@ -35,12 +35,30 @@ final class ItemController
     /** READ: details of one item. */
     public function show(): void
     {
-        $item = $this->findItem(queryString('id'));
+        $id = toId(queryString('id'));
+        $item = $id ? $this->items->findPublic($id) : null;
         if (!$item) {
             showNotFound();
             return;
         }
         render('items/show', ['item' => $item]);
+    }
+
+    /** Publicly serve a validated item photo stored outside the web root. */
+    public function photo(): void
+    {
+        $id = toId(queryString('id'));
+        $item = $id ? $this->items->findPublic($id) : null;
+        $path = itemPhotoPath($item['item_photo'] ?? null);
+        if ($path === null) {
+            showNotFound();
+            return;
+        }
+
+        header('Content-Type: ' . ITEM_PHOTO_MIME[pathinfo($path, PATHINFO_EXTENSION)]);
+        header('Content-Length: ' . filesize($path));
+        header('Cache-Control: no-store');
+        readfile($path);
     }
 
     /** CREATE: show the empty form. */
@@ -54,12 +72,30 @@ final class ItemController
     {
         $data = $this->formData();
         $errors = $this->validate($data);
+        $file = $_FILES['item_photo'] ?? null;
+        if ($photoError = itemPhotoUploadError($file)) {
+            $errors[] = $photoError;
+        }
         if ($errors) {
             $this->showForm(null, $data, $errors);
             return;
         }
 
-        $this->items->create($data);
+        $savedPhoto = null;
+        try {
+            if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $savedPhoto = saveItemPhoto($file);
+            }
+            $data['item_photo'] = $savedPhoto;
+            $this->items->create($data);
+        } catch (PDOException | RuntimeException $exception) {
+            deleteItemPhoto($savedPhoto);
+            error_log('Item report could not be saved: ' . $exception->getMessage());
+            $errors[] = 'We could not save your report. Please try again.';
+            $this->showForm(null, $data, $errors);
+            return;
+        }
+
         flash('Your report has been posted.');
         redirect('index.php');
     }
@@ -88,12 +124,39 @@ final class ItemController
 
         $data = $this->formData();
         $errors = $this->validate($data);
+        $file = $_FILES['item_photo'] ?? null;
+        if ($photoError = itemPhotoUploadError($file)) {
+            $errors[] = $photoError;
+        }
         if ($errors) {
+            $data['item_photo'] = $item['item_photo'];
             $this->showForm((int) $item['id'], $data, $errors);
             return;
         }
 
-        $this->items->update((int) $item['id'], $data);
+        $previousPhoto = $item['item_photo'];
+        $removePhoto = postString('remove_item_photo') === '1';
+        $savedPhoto = null;
+        try {
+            if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $savedPhoto = saveItemPhoto($file);
+                $data['item_photo'] = $savedPhoto;
+            } else {
+                $data['item_photo'] = $removePhoto ? null : $previousPhoto;
+            }
+            $this->items->update((int) $item['id'], $data);
+        } catch (PDOException | RuntimeException $exception) {
+            deleteItemPhoto($savedPhoto);
+            error_log('Item report could not be updated: ' . $exception->getMessage());
+            $errors[] = 'We could not update this report. Please try again.';
+            $data['item_photo'] = $previousPhoto;
+            $this->showForm((int) $item['id'], $data, $errors);
+            return;
+        }
+        if (($savedPhoto !== null || $removePhoto) && $previousPhoto !== null) {
+            deleteItemPhoto($previousPhoto);
+        }
+
         flash('The report has been updated.');
         redirect('index.php?action=staff');
     }
@@ -103,8 +166,10 @@ final class ItemController
     {
         requireStaff();
         $id = toId(postString('id'));
+        $item = $id ? $this->items->find($id) : null;
         $photos = $id ? $this->claims->proofFilesForItem($id) : [];
-        if ($id && $this->items->delete($id)) {
+        if ($id && $item && $this->items->delete($id)) {
+            deleteItemPhoto($item['item_photo'] ?? null);
             array_map('deleteProofImage', $photos); // the claims are deleted with the item
             flash('The report has been deleted.');
         } else {
@@ -139,6 +204,7 @@ final class ItemController
             'location_text' => trim(postString('location_text')),
             'date_reported' => postString('date_reported'),
             'description' => trim(postString('description')),
+            'reporter_contact' => trim(postString('reporter_contact')),
         ];
     }
 
@@ -164,6 +230,9 @@ final class ItemController
         }
         if (mb_strlen($data['description']) > 3000) {
             $errors[] = 'Keep the description under 3,000 characters.';
+        }
+        if ($data['reporter_contact'] === '' || mb_strlen($data['reporter_contact']) > 100) {
+            $errors[] = 'Enter a reporter email or phone number (up to 100 characters).';
         }
         return $errors;
     }

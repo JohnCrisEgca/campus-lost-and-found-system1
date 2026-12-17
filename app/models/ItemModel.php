@@ -22,8 +22,10 @@ final class ItemModel
     public function create(array $item): int
     {
         $statement = $this->db->prepare(
-            'INSERT INTO items (item_name, report_type, category, location_text, date_reported, description)
-             VALUES (:item_name, :report_type, :category, :location_text, :date_reported, :description)'
+            'INSERT INTO items (item_name, report_type, category, location_text, date_reported, description,
+                                reporter_contact, item_photo)
+             VALUES (:item_name, :report_type, :category, :location_text, :date_reported, :description,
+                     :reporter_contact, :item_photo)'
         );
         $statement->execute($item);
         return (int) $this->db->lastInsertId();
@@ -37,7 +39,9 @@ final class ItemModel
         [$where, $params] = $this->filterSql($filters);
         // $limit and $offset are integers, so they are safe to place in the SQL.
         $statement = $this->db->prepare(
-            "SELECT * FROM items {$where}
+            "SELECT id, item_name, report_type, category, location_text, date_reported, description,
+                    item_photo, status, created_at
+             FROM items {$where}
              ORDER BY date_reported DESC, id DESC
              LIMIT {$limit} OFFSET {$offset}"
         );
@@ -56,6 +60,18 @@ final class ItemModel
     public function find(int $id): ?array
     {
         $statement = $this->db->prepare('SELECT * FROM items WHERE id = :id');
+        $statement->execute(['id' => $id]);
+        return $statement->fetch() ?: null;
+    }
+
+    /** Public item details exclude reporter contact information. */
+    public function findPublic(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT id, item_name, report_type, category, location_text, date_reported,
+                    description, item_photo, status, created_at
+             FROM items WHERE id = :id'
+        );
         $statement->execute(['id' => $id]);
         return $statement->fetch() ?: null;
     }
@@ -85,6 +101,29 @@ final class ItemModel
         ];
     }
 
+    /** Staff-only aggregate statistics for reports received this month and the leading category. */
+    public function staffStats(): array
+    {
+        $monthStart = date('Y-m-01');
+        $nextMonth = (new DateTimeImmutable('first day of next month'))->format('Y-m-d');
+        $found = $this->db->prepare(
+            "SELECT COUNT(*) FROM items
+             WHERE report_type = 'Found' AND date_reported >= :month_start AND date_reported < :next_month"
+        );
+        $found->execute(['month_start' => $monthStart, 'next_month' => $nextMonth]);
+        $topCategory = $this->db->query(
+            'SELECT category, COUNT(*) AS report_count
+             FROM items GROUP BY category
+             ORDER BY report_count DESC, category ASC LIMIT 1'
+        )->fetch();
+
+        return [
+            'found_this_month' => (int) $found->fetchColumn(),
+            'top_category' => $topCategory['category'] ?? null,
+            'top_category_count' => (int) ($topCategory['report_count'] ?? 0),
+        ];
+    }
+
     // ----- UPDATE -----
 
     public function update(int $id, array $item): void
@@ -92,7 +131,8 @@ final class ItemModel
         $statement = $this->db->prepare(
             'UPDATE items
              SET item_name = :item_name, report_type = :report_type, category = :category,
-                 location_text = :location_text, date_reported = :date_reported, description = :description
+                 location_text = :location_text, date_reported = :date_reported, description = :description,
+                 reporter_contact = :reporter_contact, item_photo = :item_photo
              WHERE id = :id'
         );
         $statement->execute($item + ['id' => $id]);

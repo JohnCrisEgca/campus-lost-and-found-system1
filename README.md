@@ -21,10 +21,13 @@ Bootstrap is saved inside `assets/bootstrap`, so the design works without intern
 ## Features
 
 - Report a lost or found item
+- Attach an optional item photo to a report (JPG, PNG or WebP, up to 5 MB)
+- Give staff a reporter contact address or phone number; it is not shown on public pages
 - Search, filter and browse reports with page numbers
 - View item details
 - Claim a found item, or tell staff you found a lost one, with a required proof photo (JPG, PNG or WebP, up to 5 MB)
 - Staff login, check the proof photo, approve or decline claims, edit and delete reports
+- Staff dashboard statistics: pending claims, found reports this month, and the most reported category
 - Works on computers and phones
 
 ## CRUD operations
@@ -47,6 +50,7 @@ app/controllers/       Controller: handles requests (Item, Claim, Staff)
 app/core/helpers.php   Small shared functions
 app/core/uploads.php   Proof photo checks: type, size, saving and deleting
 storage/proofs/        Saved proof photos (not uploaded to GitHub)
+storage/items/         Saved item photos (not uploaded to GitHub)
 assets/                CSS, JavaScript and Bootstrap
 database/              SQL files
 ```
@@ -69,6 +73,8 @@ database/              SQL files
 
 **Already imported the database before the proof photo feature?** Import `database/add_proof_image.sql` once. It adds the `proof_image` column to `claims` and keeps your data. New installs do not need it.
 
+**Already imported the database before item photos and reporter contacts?** Import `database/add_item_photo_and_reporter_contact.sql` once. It adds the new `item_photo` and `reporter_contact` columns while keeping existing reports. Existing reports will have no photo and a blank reporter contact until staff updates them. New installations get both columns from `database/lost_and_found.sql`.
+
 The default database settings match XAMPP: host `127.0.0.1`, user `root`, empty password.
 
 ## Security and error handling
@@ -78,6 +84,7 @@ The default database settings match XAMPP: host `127.0.0.1`, user `root`, empty 
 - CSRF token on every form
 - Hashed staff password
 - Proof photos are checked by their real file contents, saved with random names, and shown only to signed-in staff
+- Item photos are checked by their real file contents, saved with random names outside public storage, and served through the app; reporter contact is restricted to the staff desk
 - Server-side checking of all inputs, with clear error messages
 - Friendly pages for "not found" and database problems
 

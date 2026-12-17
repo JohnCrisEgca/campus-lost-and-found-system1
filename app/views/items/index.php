@@ -56,6 +56,10 @@
     <?php foreach ($items as $item): ?>
         <div class="col-12 col-sm-6 col-lg-4">
             <div class="card h-100">
+                <?php if (!empty($item['item_photo'])): ?>
+                    <img class="item-photo-card card-img-top" src="index.php?action=item-photo&amp;id=<?= e($item['id']) ?>"
+                         alt="Photo of <?= e($item['item_name']) ?>" loading="lazy">
+                <?php endif; ?>
                 <div class="card-body">
                     <span class="badge <?= $item['report_type'] === 'Found' ? 'text-bg-success' : 'text-bg-warning' ?>"><?= e($item['report_type']) ?></span>
                     <?php if ($item['status'] === 'Claimed'): ?>

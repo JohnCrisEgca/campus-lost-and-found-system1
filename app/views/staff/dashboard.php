@@ -1,6 +1,28 @@
 <?php $pageTitle = 'Staff desk'; ?>
 <h1 class="h3 mb-4">Staff desk</h1>
 
+<!-- Staff-only summary -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="h3 mb-0 text-brand"><?= e($stats['pending_claims']) ?></div>
+            <div class="small text-secondary">Pending claims</div>
+        </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="h3 mb-0 text-brand"><?= e($stats['found_this_month']) ?></div>
+            <div class="small text-secondary">Items found this month</div>
+        </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="h5 mb-1 text-brand"><?= e($stats['top_category'] ?? 'No reports yet') ?></div>
+            <div class="small text-secondary">Top category<?= $stats['top_category'] !== null ? ' · ' . e($stats['top_category_count']) . ' reports' : '' ?></div>
+        </div></div>
+    </div>
+</div>
+
 <!-- 1. Claims waiting for a decision -->
 <h2 class="h5">Pending claim requests <span class="badge text-bg-warning"><?= e(count($claims)) ?></span></h2>
 
@@ -101,8 +123,13 @@
                 <?php foreach ($items as $item): ?>
                     <tr>
                         <td>
+                            <?php if (!empty($item['item_photo'])): ?>
+                                <img class="staff-item-photo rounded border mb-2" src="index.php?action=item-photo&amp;id=<?= e($item['id']) ?>"
+                                     alt="Photo of <?= e($item['item_name']) ?>" loading="lazy">
+                            <?php endif; ?>
                             <strong><?= e($item['item_name']) ?></strong>
                             <div class="small text-secondary"><?= e($item['category']) ?> &middot; <?= e(formatDate($item['date_reported'])) ?></div>
+                            <div class="small text-secondary">Reporter contact: <?= e($item['reporter_contact'] ?: 'Not provided') ?></div>
                         </td>
                         <td class="d-none d-md-table-cell"><?= e($item['report_type']) ?></td>
                         <td class="d-none d-md-table-cell"><?= e($item['location_text']) ?></td>
